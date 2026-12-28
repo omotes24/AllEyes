@@ -1,0 +1,9 @@
+numpy
+scipy
+# to measure networks:
+torch
+torchvision
+pytorch-fid
+diffusers
+transformers
+pillow

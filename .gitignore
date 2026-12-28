@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+code/images/
+code/learn/
+code/nets/
+code/measured/

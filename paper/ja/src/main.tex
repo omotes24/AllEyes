@@ -1,0 +1,28 @@
+% All Eyes See One World Through Fog -- Japanese manuscript, preprint (style file: the official neurips_2026.sty, unmodified, with its option preprint)
+% build: latexmk main.tex  (latexmkrc: upLaTeX + upBibTeX + dvipdfmx).  Overleaf: Menu > Compiler > LaTeX.
+\documentclass[dvipdfmx,uplatex]{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\input{preamble}
+\input{numbers}
+\title{All Eyes See One World Through Fog}
+\author{Kotaro Omote\\Keio University\\\texttt{kotaro3150@keio.jp}\And Jin Nakazawa\\Keio University\\\texttt{jin.nakazawa@keio.jp}}
+\hypersetup{pdftitle={All Eyes See One World Through Fog},pdfauthor={Kotaro Omote, Jin Nakazawa}}
+\begin{document}
+\maketitle
+\begin{abstract}
+本論文は, ネットワークが自然画像を見分ける能力を, たった1つの数で表せることを示す. 2つの画像集合の見分けやすさは, この数(視力)と, 集合の間の距離の積になる. 構造や層を変えても, 画像をぼかしても, 学習前に戻しても, 変わるのは視力だけであり, 同じ世界を, 濃さの違う霧を通して見ているのに等しい. この法則は\anObs 通りの条件でばらつきの\anShare\%を説明し, 人の視覚でも成り立つ. 自然画像の違いは多くの原因からなり, 色にも形にも同じ割合で現れるからである. 学習は視力を高めるので, 物体の分類を学習すると, 料理やテクスチャの違いも同じ倍率で見分けやすくなる. 視力を測れば分類や分布外検知の性能が分かり, どの課題で学習すべきかも学習前に計算できる. コードは\url{https://github.com/omotes24/AllEyes}で利用できる.
+\end{abstract}
+\suppressfloats[t]   % the first figure goes to the second page
+\input{sec1}
+\input{sec2}
+\input{sec3}
+\input{sec4}
+\input{sec5}
+\input{sec6}
+\input{sec7}
+\input{sec8}
+{\footnotesize\setlength{\bibsep}{2pt plus 0.5pt}\bibliographystyle{unsrtnat}\bibliography{refs}}
+\clearpage
+\input{appendix}
+\end{document}

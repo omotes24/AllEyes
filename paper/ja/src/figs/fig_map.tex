@@ -1,0 +1,41 @@
+% written by gen/fig_map.py
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inner sep=0pt] at (1.397,1.794) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t14.png}};
+\node[inner sep=0pt] at (1.852,1.764) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t11.png}};
+\node[inner sep=0pt] at (1.243,1.754) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t13.png}};
+\node[inner sep=0pt] at (1.554,1.577) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t04.png}};
+\node[inner sep=0pt] at (1.300,1.534) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t12.png}};
+\node[inner sep=0pt] at (1.850,1.433) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t07.png}};
+\node[draw=black, line width=0.3pt, fill=white, inner sep=0pt, minimum size=0.4cm] at (2.473,1.431) {\figsml 顔};
+\node[inner sep=0pt] at (1.614,1.323) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t15.png}};
+\node[inner sep=0pt] at (1.761,1.190) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t00.png}};
+\node[inner sep=0pt] at (1.938,1.181) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t10.png}};
+\node[inner sep=0pt] at (1.629,1.148) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t02.png}};
+\node[inner sep=0pt] at (1.432,1.143) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t05.png}};
+\node[inner sep=0pt] at (0.588,1.058) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t06.png}};
+\node[inner sep=0pt] at (1.646,1.022) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t03.png}};
+\node[inner sep=0pt] at (1.984,0.886) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t09.png}};
+\node[inner sep=0pt] at (1.420,0.884) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t01.png}};
+\node[inner sep=0pt] at (1.654,0.683) {\includegraphics[bb=0 0 256 256, width=0.4cm]{figs/img/t08.png}};
+\draw[greyc!60, line width=0.35pt] (0.000,0) rectangle (2.700,2.420);
+\node[anchor=south, inner sep=1pt, black] at (1.350,2.470) {\figlab 17種類の画像集合の配置};
+\node[inner sep=0pt] at (4.140,1.210) {\includegraphics[bb=0 0 720 645, width=2.7cm]{figs/img/fog1.png}};
+\draw[greyc!60, line width=0.35pt] (2.790,0) rectangle (5.490,2.420);
+\node[anchor=south, inner sep=1pt, black] at (4.140,2.470) {\figlab 学習前の VGG16};
+\node[anchor=north west, inner sep=1pt, black, fill=white, fill opacity=0.8, text opacity=1] at (2.870,2.360) {\figsml $d'=2.8$};
+\node[inner sep=0pt] at (6.930,1.210) {\includegraphics[bb=0 0 720 645, width=2.7cm]{figs/img/fog2.png}};
+\draw[greyc!60, line width=0.35pt] (5.580,0) rectangle (8.280,2.420);
+\node[anchor=south, inner sep=1pt, black] at (6.930,2.470) {\figlab VGG16(ぼかした画像)};
+\node[anchor=north west, inner sep=1pt, black, fill=white, fill opacity=0.8, text opacity=1] at (5.660,2.360) {\figsml $d'=3.2$};
+\node[inner sep=0pt] at (9.720,1.210) {\includegraphics[bb=0 0 720 645, width=2.7cm]{figs/img/fog3.png}};
+\draw[greyc!60, line width=0.35pt] (8.370,0) rectangle (11.070,2.420);
+\node[anchor=south, inner sep=1pt, black] at (9.720,2.470) {\figlab VGG16};
+\node[anchor=north west, inner sep=1pt, black, fill=white, fill opacity=0.8, text opacity=1] at (8.450,2.360) {\figsml $d'=5.4$};
+\node[inner sep=0pt] at (12.510,1.210) {\includegraphics[bb=0 0 720 645, width=2.7cm]{figs/img/fog4.png}};
+\draw[greyc!60, line width=0.35pt] (11.160,0) rectangle (13.860,2.420);
+\node[anchor=south, inner sep=1pt, black] at (12.510,2.470) {\figlab DINOv2};
+\node[anchor=north west, inner sep=1pt, black, fill=white, fill opacity=0.8, text opacity=1] at (11.240,2.360) {\figsml $d'=7.0$};
+\draw[-{Stealth[length=1.5mm]}, greyc, line width=0.6pt] (2.840,-0.170) -- (13.810,-0.170);
+\node[anchor=north west, inner sep=1pt, black] at (2.840,-0.240) {\figsml 視力が低い(霧が濃い)};
+\node[anchor=north east, inner sep=1pt, black] at (13.810,-0.240) {\figsml 視力が高い(霧が薄い)};
+\end{tikzpicture}
