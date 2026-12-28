@@ -18,21 +18,16 @@
 \theoremstyle{upright}\newtheorem{proposition}{命題}
 \makeatletter\renewenvironment{proof}[1][\proofname]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par}\makeatother
 % ---- notation
-\newcommand{\Sm}{\mathbf{\Sigma}}                % covariance matrix of the features of a world
-\newcommand{\Id}{\mathbf{I}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\DeclareMathOperator{\tr}{tr}
+\newcommand{\Sm}{\mathbf{\Sigma}}                % covariance matrix of the features
 \newcommand{\two}[2]{\begin{tabular}[b]{@{}c@{}}#1\\[-0.4mm]#2\end{tabular}}   % a heading of two lines
 \newcommand{\term}[1]{\textbf{#1}}
 \newcommand{\para}[1]{\par\noindent\textbf{#1}\hspace{0.6em}\ignorespaces}      % a paragraph with a heading in its first line
 \setlength{\textfloatsep}{13pt plus 2pt minus 2pt}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
-% ---- the answer to a question, in a thin frame at the end of its section
-\newcounter{result}\setlength{\fboxsep}{1.5mm}
-\newcommand{\result}[1]{\par\vspace{1.0mm}\refstepcounter{result}\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{問い\theresult への答え.}\ #1}}\par\vspace{1.0mm}}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16pt}\makeatother     % pages of tables start at the top
+% ---- letters in the figures
 \newcommand{\figlab}{\fontsize{7.2}{8.6}\selectfont}
 \newcommand{\figsml}{\fontsize{6.6}{7.9}\selectfont}
-\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
-\hyphenation{FashionMNIST ImageNet OpenImage}
+\hyphenation{ImageNet OpenImage}
 \frenchspacing
 \raggedbottom
 \prebreakpenalty`\)=10000 \postbreakpenalty`\(=10000   % no line break before a closing parenthesis or after an opening one

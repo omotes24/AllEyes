@@ -1,201 +1,298 @@
-"""The main numbers of the paper from the tables in results/ (numpy and scipy, no pictures, no network, about a minute).      python scripts/recompute.py"""
+"""The numbers of the paper from the measured tables in results/ (no pictures, no GPU, about two minutes).
+
+    python scripts/recompute.py            all sections
+    python scripts/recompute.py 4.2 5      some of them"""
 
 import os
 import sys
 
 import numpy as np
-from scipy.stats import norm
+from scipy.stats import spearmanr
 
-HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, HERE)
-from fog.analysis import FAMILIES, Results, compared, conditions, differences, everyone, kind, left_out, log_d, normal, ranks, road, shares, typical  # noqa: E402
-from fog.law import acuity, fit  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from road.compare import common, duels, halves, linear, nearest, principal  # noqa: E402
+from road.cues import CUES, amounts, evidence, without  # noqa: E402
+from road.tables import FAMILIES, KINDS, before_learning, kind, load, make_road, networks, shape  # noqa: E402
 
-R = Results(os.path.join(HERE, "results"))
-rms = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731
-r = lambda a, b: float(np.corrcoef(a, b)[0, 1])  # noqa: E731
-
-
-def say(section, text):
-    print(f"{section:5s} {text}", flush=True)
+GENERATIVE = ("vae", "iddpm64", "edm2", "church", "dit")
+NEW = {"resnet": "ResNet-50", "convnext": "ConvNeXt-T", "swin": "Swin-T", "vit": "ViT-B/16", "efficientnet": "EfficientNet-B0", "densenet": "DenseNet-121", "dinoresnet": "ResNet-50, DINO", "mae": "ViT-B/16, MAE", "resnet18": "ResNet-18, all of ImageNet"}
+STRONG = ("blur 4", "noise 0.4", "hidden 0.75", "levels 2", "weights 0.4")
+wanted = sys.argv[1:]
 
 
-# 4.1  other ways of showing the pictures
-C = [v for k, v in conditions(R).items() if k[2] != "channels"]
-f, e, s, c = np.array(C).T
-say("4.1", f"{len(C)} cases: correlation {np.median(c):.2f}, spread {np.median(e):.0%}, ratio of the spreads {np.median(s):.2f} ({np.percentile(s, 10):.2f}-{np.percentile(s, 90):.2f})")
-
-# 4.1  other observers
-E, N = everyone(R), normal(R)
-o, w, rest = shares(E)
-say("4.1", f"{len(E)} observers, {len(E) * 136} values: {o:.0%} by the observer, {w:.0%} by the pair, {rest:.0%} left")
-learned = differences({k: v for k, v in N.items() if "0|" not in k})
-say("4.1", f"networks before learning against the differences from learned ones: r {np.median([r(v, learned) for k, v in N.items() if '0|' in k and not k.startswith('dino0')]):.2f}")
-
-# 4.1  other kinds of differences
-L = left_out(R)
-say("4.1", f"error of a family that was left out: {rms([x[3] for x in L if x[2] < 5]):.0%} for acuities below 5, {rms([x[3] for x in L if x[2] >= 5]):.0%} above")
-
-# 4.2  people
-P, upper = R.people, np.triu_indices(16, 1)
-people, groups = np.log(P["delta"][upper]), {}
-for k, v in normal(R, "kinds").items():
-    if not k.endswith("|all"):
-        groups.setdefault(k.split("|")[0], []).append(v - v.mean())
-say("4.2", f"people and networks: r {r(people, np.mean([np.mean(v, 0) for v in groups.values()], 0)):.2f}, networks before learning {r(people, np.mean([np.mean(v, 0) for k, v in groups.items() if k.endswith('0')], 0)):.2f}")
-
-# 4.3  observers and worlds that were never used: the differences from the networks of the paper, the acuity from the 17 old worlds
-i, j = np.triu_indices(25, 1)
-old, photos = (i < 17) & (j < 17), (j >= 17) & (j < 20)
-used = ("vgg", "inception", "dino", "clip", "vae", "church", "adm", "vgg0", "inception0")
-relative = lambda n: "small" if n.startswith("small") else "adm" if n == "bedroom" else n.rstrip("0")  # noqa: E731
-U = {k: log_d(v) for k, v in R.unseen.items() if not k.startswith("even")}
+def section(name):
+    if wanted and not any(name.split()[0].startswith(w) for w in wanted):
+        return False
+    print(f"\n== {name}")
+    return True
 
 
-def known(without):
-    groups = {}
-    for k, v in U.items():
-        n = k.split("|")[0]
-        if n in used and relative(n) != without:
-            groups.setdefault(relative(n), []).append(v - v[old].mean())
-    return np.mean([np.mean(v, 0) for v in groups.values()], 0)
+def r(a, b):
+    return float(np.corrcoef(a, b)[0, 1])
 
 
-tables = {q: known(q) for q in {relative(k.split("|")[0]) for k in U}}
+def rms(x):
+    return float(np.sqrt(np.mean(np.square(x))))
 
 
-def miss(k, pairs):
-    d = U[k] - tables[relative(k.split("|")[0])]
-    return rms((d - d[old].mean())[pairs])
+def described(tables, q, own, cuts):
+    """errors in % (one row for every table of the list own) of everything that is made from the kinds other than q"""
+    n, mean, (mu, axes), road = len(own[0]), common(tables, q), principal(tables, q, 3), make_road(tables, q)
+    ways = (
+        lambda v, a, b: linear(v, mean, [np.ones(n)], a, b),
+        lambda v, a, b: linear(v, road.start.astype(float), [road.end - road.start], a, b),
+        lambda v, a, b: linear(v, mu, axes[:1], a, b),
+        lambda v, a, b: nearest(v, tables, q, a, b),
+        road.test,
+        lambda v, a, b: linear(v, mu, axes[:2], a, b),
+        lambda v, a, b: linear(v, mu, axes, a, b),
+    )
+    return 100 * np.array([[rms(v - mean)] + [np.mean([f(v.astype(float), a, b) for a, b in cuts]) for f in ways] for v in own])
 
 
-single = [k for k in U if not k.endswith("|all")]
-say("4.3", f"{len(single)} observers, {photos.sum()} pairs with photographs that were never used: error {np.median([miss(k, photos) for k in single]):.0%}, the 136 old pairs {np.median([miss(k, old) for k in single]):.0%}")
-say("4.3", "networks that were never used, old pairs: " + ", ".join(f"{n} {miss(n + '|all', old):.0%}" for n in ("iddpm64", "edm2", "bedroom", "dit") if n + "|all" in U))
-
-# 5.2  eyes that see one aspect only
-for family in ("worlds", "kinds", "patterns", "breeds", "dishes"):
-    groups = {}
-    for k, v in normal(R, family).items():
-        if not k.endswith("|all"):
-            groups.setdefault(kind(k), []).append(v - v.mean())
-    shared = np.mean([np.mean(v, 0) for v in groups.values()], 0)
-    eyes = {q: r(log_d(R.aspects[f"{family}|{q}"]), shared) for q in ("colour", "layout", "texture", "outline", "colour+layout+texture+outline")}
-    say("5.2", f"{family}: correlation with the networks " + ", ".join(f"{q} {v:.2f}" for q, v in eyes.items()))
-q = ("colour", "layout", "texture")
-union, added = R.aspects["worlds|" + "+".join(q) + "|full"], sum(np.clip(R.aspects[f"worlds|{a}|full"], 0, None) for a in q)
-ratio = np.log(union / added)[(union > 0.2) & (added > 0.2)] / 2
-say("5.2", f"three aspects read together against the sum of the evidence: {np.exp(ratio.mean()):.2f}, spread {ratio.std():.0%}")
-
-# C.1, 5.2  what is lost adds up; the error grows with one constant
-two = {}
-for k, v in R.conditions.items():
-    family, net, name, layer = k.split("|")
-    if family.endswith("(2)") and layer != "all" and name.count(" + ") == 1:
-        base = R.conditions[f"{family}|{net}|normal|{layer}"]
-        one = np.prod([compared(base, R.conditions[f"{family}|{net}|{x}|{layer}"])[0] for x in name.split(" + ")])
-        two.setdefault("contrast" in name and "noise" in name, []).append(compared(base, v)[0] / one)
-say("C.1", f"two conditions at once: {np.median(two[False]):.2f} of the product ({len(two[False])} cases); contrast and noise: {np.median(two[True]):.2f}")
-g, e = np.array([(x[0], x[1]) for x in C if x[0] < 0.98]).T
-x = np.sqrt(1 / g**2 - 1)
-kappa = np.exp(np.log(e / x).mean())
-say("5.2", f"kappa {kappa:.2f}, as if every difference had {1 / (4 * kappa**2):.0f} independent causes, correlation {r(np.log(x), np.log(e)):.2f} ({len(g)} cases)")
-
-# 5.3  worlds made of k causes: how many causes does the error correspond to?
-def number(cases):
-    """tables (seen normally, under a condition) -> number of independent causes, 1 / (4 kappa^2)"""
-    v = []
-    for a, b in cases:
-        ok = (a > 1) & (b > 0.05)
-        x = np.log(b[ok] / a[ok]) / 2
-        if np.exp(x.mean()) < 0.98:
-            v.append(np.log(x.std() / np.sqrt(np.exp(-2 * x.mean()) - 1)))
-    return 1 / (4 * np.exp(np.mean(v)) ** 2)
+def line(e):
+    return f"{e[0]:5.1f} | one number: {e[1]:.1f} {e[2]:.1f} {e[3]:.1f} {e[4]:.1f}  ROAD {e[5]:.1f} | two: {e[6]:.1f} | three: {e[7]:.1f}"
 
 
-made, nature = {}, []
-for k, v in R.causes.items():
-    net, number_of_causes, draw, name, layer = k.split("|")
-    if name != "normal":
-        made.setdefault(int(number_of_causes), []).append((R.causes[f"{net}|{number_of_causes}|{draw}|normal|{layer}"], v))
-for net in sorted({k.split("|")[0] for k in R.causes}):
-    family = "worlds (2)" if f"worlds (2)|{net}|normal|1" in R.conditions else "worlds"
-    for name in ("grey 1", "blur 2", "contrast 0.1", "noise 0.2"):
-        for layer in "12345":
-            if f"{family}|{net}|{name}|{layer}" in R.conditions:
-                nature.append((R.conditions[f"{family}|{net}|normal|{layer}"], R.conditions[f"{family}|{net}|{name}|{layer}"]))
-say("5.3", "causes counted from the error: " + ", ".join(f"{number(v):.1f} for {k} laid over" for k, v in sorted(made.items())) + f"; natural worlds {number(nature):.1f}")
-
-# 6  learning
-runs = sorted({k.split("|")[0] for k in R.learning})
-names, a = road(R)
-_, d, ceiling = fit(a, FAMILIES.index("kinds"))
-for run in runs:
-    last = max(float(k.split("|")[1]) for k in R.learning if k.startswith(run + "|"))
-    gain = {f: np.exp(typical(R.learning[f"{run}|{last:g}|3|{f}"]) - typical(R.learning[f"{run}|0|3|{f}"])) for f in ("worlds", "patterns", "dishes", "breeds", "kinds")}
-    sight = [np.exp(acuity(np.array([typical(R.learning[f"{run}|{q}|3|{f}"]) if f in ("worlds", "patterns", "dishes") else np.nan for f in FAMILIES]), d, ceiling)[0]) for q in ("0", f"{last:g}")]
-    say("6", f"{run:10s} d' after / before: " + ", ".join(f"{f} {v:.2f}" for f, v in gain.items()) + f"; acuity {sight[0]:.1f} -> {sight[1]:.1f}")
-
-# 6.2  which question clears the fog best?  computed from the untrained network alone
-sys.path.insert(0, os.path.join(HERE, "scripts"))
-from foretell import acuities, table  # noqa: E402
-from fog.agree import Agreement  # noqa: E402
-from scaling import exponents  # noqa: E402
-
-HIDDEN = "names_100_faint"  # stripes so faint that no eye sees them before learning
-test = Agreement(R.hand, acuities(R))
-for n in (100000, 30000, 10000):
-    F_ = {q: v for q, v in table(R, n).items() if v[4]}
-    A = np.array([(v[2], v[4]) for q, v in F_.items() if test.same(q) and q != HIDDEN])
-    if len(A):
-        off = A[:, 1] / A[:, 0] - 1
-        say("6.2", f"{n} pictures, {len(A)} questions with the same value for all four eyes: reached / computed - 1 typically {np.median(np.abs(off)):.0%}, from {off.min():+.0%} to {off.max():+.0%}" + (f", correlation {r(A[:, 0], A[:, 1]):.2f}" if len(A) > 4 else ""))
-    B = {q: v for q, v in F_.items() if not test.same(q)}
-    if B:
-        say("6.2", f"{n} pictures, {len(B)} questions with different values (upper bound -> reached): " + ", ".join(f"{q} {v[2]:.2f} -> {v[4]:.2f}" for q, v in B.items()))
-    if HIDDEN in F_:
-        say("6.2", f"a shortcut that no eye sees before learning ({HIDDEN}): {F_[HIDDEN][2]:.2f} -> {F_[HIDDEN][4]:.2f}")
-
-# 6.3  why errors fall as a power of the number of pictures
-for question in ("names", "names_10"):
-    _, b, delta, measured, law = exponents(R, question)
-    fifths = np.quantile(delta, np.linspace(0, 1, 6))
-    ends = [np.median(v[k]) for k in (delta <= fifths[1], delta >= fifths[-2]) for v in (measured, law)]
-    say("6.3", f"{question}: evidence grows by {b:.1f} log N; exponent of the nearest fifth of {len(delta)} pairs {ends[0]:.2f} (from delta {ends[1]:.2f}), of the farthest {ends[2]:.2f} ({ends[3]:.2f})")
-
-# 7  one measured pair fixes the rest
-D = {k0: differences(N, k0) for k0 in {kind(k) for k in E}}
-error = [np.sqrt((((v - D[kind(k)]) - (v - D[kind(k)])[i]) ** 2).sum() / 135) for k, v in E.items() for i in range(136)]
-say("7", f"error of the other 135 pairs after one measurement: {np.median(error):.0%}")
-
-# 7.1  tasks with names
-for task in ("dishes", "breeds", "patterns"):
-    keys = [k for k in R.accuracy[task] if k in N and not k.endswith("|all")]
-    say("7.1", f"{task}: rank correlation of the accuracy with the typical d' of the 17 worlds {r(ranks([N[k].mean() for k in keys]), ranks([R.accuracy[task][k] for k in keys])):.2f}")
-
-# 7.2  an unknown world, after one example
-pairs = list(zip(*np.triu_indices(17, 1)))
-first, others = [pairs.index((0, j)) for j in range(1, 17)], [i for i, p in enumerate(pairs) if p[0] != 0]
-auroc = lambda d: norm.cdf(d**2 / np.sqrt(2 * (d**2 + 150)))  # noqa: E731
-own, one, plain = [], [], []
-for k, worlds in R.oneshot.items():
-    seen = np.array([v[0] for v in worlds.values()])
-    own.append(np.abs(auroc(np.exp(log_d(R.normal[f"worlds|{k}"])[first])) - seen).mean())
-    p = differences(N, kind(k))
-    one.append([np.abs(auroc(np.exp((N[k] - p)[i] + p[first])) - seen).mean() for i in others])
-    plain.append(np.mean([v[3] for v in worlds.values()]))
-say("7.2", f"AUROC after one example: error {np.mean(own):.2f} from the d' of the pair itself, {np.median(np.mean(one, 0)):.2f} from one unrelated pair; without examples (Mahalanobis) AUROC {np.mean(plain):.2f}")
+places, everything = networks("places"), load("places")
+road, by_shape = make_road(places), make_road(places, only_shape=True)
+pairs = 66430
+cuts = list(halves(pairs, 2))
+NEW = {q: name for q, name in NEW.items() if f"{q}|1" in everything}
+layers = {q: [layer for n, layer in sorted(places) if n == q] for q in KINDS}
 
 
-# 7.3  units
-def agreement(tables):
-    keys = list(tables)
-    return np.median([r(ranks(tables[a]), ranks(tables[b])) for i, a in enumerate(keys) for b in keys[i + 1 :] if kind(a) != kind(b)])
+def at(name):
+    return [everything[k] for k in sorted(k for k in everything if k.startswith(name + "|"))]
 
 
-say("7.3", f"order of the 136 pairs, two networks: rank correlation {agreement(R.fid):.2f} by the FID, {agreement({k: N[k] for k in R.fid}):.2f} by d'")
-for m, name in (("fid", "FID"), ("d", "d'")):
-    T = {k.split("|")[1]: v for k, v in R.generated.items() if k.startswith(m + "|")}
-    nets, n = list(T), len(R.generated["settings"])
-    turned = [np.sign(T[a][i] - T[a][j]) != np.sign(T[b][i] - T[b][j]) for x, a in enumerate(nets) for b in nets[x + 1 :] if kind(a) != kind(b) for i in range(n) for j in range(i + 1, n)]
-    say("7.3", f"generated pictures, two settings and two networks: the order is reversed in {np.mean(turned):.0%} of {len(turned)} cases by {name}")
+if section("4.2 one number is enough"):
+    print("error (%): the mean table as it is | common table x factor, straight line, one component, nearest table, ROAD | two components | three components")
+    for f in FAMILIES:
+        t = networks(f)
+        n = len(next(iter(t.values())))
+        c = cuts if n == pairs else list(halves(n, 2 if n > 5000 else 5))
+        e, order = [], 0
+        for q in KINDS:
+            own = [t[k] for k in sorted(t) if k[0] == q]
+            e.append(described(t, q, own, c).mean(0))
+            s = [make_road(t, q).locate(v)[0] for v in own]
+            order += all(a <= b for a, b in zip(s, s[1:]))
+        print(f"  {f:9s}{n:6d} pairs  " + line(np.mean(e, 0)) + f"   layers in order: {order} of 4")
+    print("  networks that were measured after the road had been fixed:")
+    e = []
+    for q, name in NEW.items():
+        e.append(described(places, None, at(q), cuts).mean(0))
+        print(f"    {name:17s}" + line(e[-1]) + "   places " + " ".join(f"{road.locate(v)[0]:.2f}" for v in at(q)))
+    print(f"    {'mean':17s}" + line(np.mean(e, 0)))
+    fresh = load("families_new")
+    for f in ("kinds", "breeds", "patterns", "dishes"):
+        t = networks(f)
+        n = len(next(iter(t.values())))
+        c = list(halves(n, 2 if n > 5000 else 5))
+        print(f"    {'mean, ' + f:17s}" + line(np.mean([described(t, None, [fresh[k] for k in sorted(fresh) if k.startswith(f"{f}|{q}|")], c).mean(0) for q in NEW], 0)))
+    print("  error on these networks with other roads:")
+    error = lambda own: 100 * np.mean([np.mean([own.test(v, a, b) for v in at(q) for a, b in cuts[:2]]) for q in NEW])  # noqa: E731
+    print("    made of one kind of network alone:  " + "  ".join(f"{q} {error(make_road(places, kinds=(q,))):.1f}" for q in KINDS))
+    print("    end of the road from the last 1, 2, 3, 4 layers:  " + "  ".join(f"{error(make_road(places, last=m)):.1f}" for m in (1, 2, 3, 4)))
+    total = rest = 0
+    for q in KINDS:
+        own, mean = make_road(places, q), common(places, q)
+        total += sum(np.mean((places[q, layer] - mean) ** 2) for layer in layers[q])
+        rest += sum(np.mean([own.test(places[q, layer], a, b) ** 2 for a, b in cuts]) for layer in layers[q])
+    print(f"  share of the variation that one number explains: {1 - rest / total:.3f}")
+    print(f"  noise of the measurement: {100 * np.mean([np.mean([everything[f'noise|{q}|{layer}'] for layer in layers[q]]) for q in KINDS]):.1f} %")
+    e = []
+    for g in GENERATIVE:
+        first, second = [k for k in sorted(everything) if k.startswith(g + "|")], [k for k in sorted(everything) if k.startswith(g + "_out|")]
+        own = first + second[0 if g == "edm2" else 1 :]  # the middle block is read in both halves
+        e.append((100 * np.mean([np.mean([road.test(everything[k], a, b) for a, b in cuts]) for k in own]), 100 * np.mean([everything["noise|" + k] for k in own])))
+        print(f"    {g:9s} error {e[-1][0]:.1f}, noise {e[-1][1]:.1f}, places " + " ".join(f"{road.locate(everything[k])[0]:.2f}" for k in own))
+    print("    mean      error %.1f, noise %.1f" % tuple(np.mean(e, 0)))
+
+LAST = {q: layers[q][-2:] for q in KINDS}
+mine, damaged = load("learning"), load("damage")
+
+
+def seen(tables):
+    """mean amounts of the four cues in some eyes"""
+    return np.mean([amounts(v, evidence())[0] for v in tables], 0)
+
+
+if section("4.3 why one is enough"):
+    cues, e = load("cues"), evidence()
+    eyes = [k for k in everything if k.count("|") == 1]
+    stand = np.array([road.locate(everything[k])[0] for k in eyes])
+    a, error = map(np.array, zip(*(amounts(everything[k], e) for k in eyes)))
+    explained = 1 - error**2 / np.array([everything[k].astype(float).var() for k in eyes])
+    print(f"  amounts of the cues {CUES} in {len(eyes)} eyes: rank correlation with the place " + " ".join(f"{spearmanr(x, stand)[0]:.2f}" for x in a.T))
+    print("  share of the differences between the pairs that the sum of the cues explains: " + ", ".join(f"{name} {explained[m].mean():.2f}" for name, m in (("place < .5", stand < 0.5), (".5 to .8", (stand >= 0.5) & (stand < 0.8)), ("> .8", stand >= 0.8))))
+    s = np.arange(0, 1.21, 0.02)
+    along = np.array([amounts(road.at(x), e)[0] for x in s])
+    new = [i for i, k in enumerate(eyes) if k.split("|")[0] in NEW]
+    off = np.log(a[new] / np.array([[np.interp(stand[i], s, along[:, c]) for c in range(4)] for i in new]))
+    print(f"  new networks, amounts foretold from the place alone: typical error {np.exp(rms(off)) - 1:.2f};  colour and texture at place 0: {along[0, :2].sum() / along[0].sum():.2f} of d'^2")
+    first = {q: seen([v for (n, _), v in places.items() if (n == q + "0" if q != "dino" else before_learning(n))]) for q in KINDS}
+    print("  after / before learning: " + "; ".join(f"{q} " + " ".join(f"{x:.1f}" for x in seen([places[q, layer] for layer in LAST[q]]) / first[q]) for q in KINDS))
+    for run in ("names", "self"):
+        whole = seen([mine[f"{run}|60.00|{x}"] for x in "34"])
+        print(f"  ResNet-18, {run}: before {np.round(seen([mine[f'{run}|0.00|{x}'] for x in '34']), 1)}, after {np.round(whole, 1)};  what is left of it (%):")
+        for damage in ("grey 1", "shuffled 4", "hidden 0.75", "blur 6", "noise 0.8", "weights 0.6"):
+            print(f"    {damage:12s}" + " ".join(f"{100 * x:4.0f}" for x in seen([mine[f"{run}|60.00|{damage}|{x}"] for x in "34"]) / whole))
+    for q in KINDS:
+        for damage in ("grey 1", "shuffled 4"):
+            if f"{q}|{damage}|{LAST[q][0]}" in damaged:
+                print(f"  {q:10s}{damage:11s} left (%): " + " ".join(f"{100 * x:4.0f}" for x in seen([damaged[f"{q}|{damage}|{x}"] for x in LAST[q]]) / seen([places[q, x] for x in LAST[q]])))
+    small = load("families_cues")
+    for f in ("kinds", "breeds", "patterns", "dishes"):
+        x = small[f"{f}|all|full"] - 0.5 * np.log(sum(np.exp(2 * small[f"{f}|{c}|full"].astype(float)) for c in CUES))
+        print(f"  {f:9s} an eye made by hand that uses all four cues: d'^2 is {np.exp(2 * np.median(x)):.2f} times the sum over the four single eyes, the same for all pairs up to {100 * x.std():.0f} %")
+    print("  names of the places and the table, the four cues taken out: " + " ".join(f"{x:.1f}: {without(road.at(x), cues['names'], cues):.2f}" for x in (0, 0.2, 0.4, 0.6, 0.8, 1.0)))
+    gain = road.at(1) - road.at(0)
+    print(f"  pairs that become easier from place 0 to place 1: {(gain > 0).sum()} of {pairs}")
+    d = duels([everything[k] for k in eyes], stand, [kind(k.split("|")[0]).replace("_out", "") for k in eyes])
+    print(f"  two eyes .25 or more apart ({len(d)} couples): the farther one tells {100 * d[:, 0].mean():.1f} % of the pairs apart better (least {100 * d[:, 0].min():.0f} %);  with shuffled pairs {100 * d[:, 1].mean():.0f} %")
+    level, place = [], []
+    for k, v in everything.items():
+        if k.count("|") == 1:
+            q = kind(k.split("|")[0])
+            place.append((make_road(places, q, True) if q in KINDS else by_shape).locate(shape(v))[0])
+            level.append(v.mean())
+    print(f"  mean log d' and place from the shape alone: r {r(level, place):.3f} ({len(level)} tables)")
+
+if section("4.4 depth"):
+    for q in KINDS:
+        own = make_road(places, q)
+        print(f"  {q:10s}" + " ".join(f"{own.locate(places[q, layer])[0]:.2f}" for layer in layers[q]))
+    s = [road.locate(v)[0] for (n, _), v in places.items() if before_learning(n)]
+    print(f"  before learning: {min(s):.2f} to {max(s):.2f}")
+
+if section("4.5 one pair is enough"):
+    for m in (1, 3, 10):
+        draw, e = np.random.default_rng(0), []
+        for q in KINDS:
+            own = make_road(places, q)
+            e.append(np.mean([np.median([own.test(places[q, layer], o[:m], o[m:]) for o in (draw.choice(pairs, 6000 + m, replace=False) for _ in range(40))]) for layer in layers[q]]))
+        print(f"  place from {m} pair{'s' if m > 1 else ''}: error on the others {100 * np.mean(e):.1f} %")
+    draw = np.random.default_rng(1)
+    e = [np.mean([np.median([road.test(v, o[:1], o[1:]) for o in (draw.choice(pairs, 6001, replace=False) for _ in range(40))]) for v in at(q)]) for q in NEW]
+    print(f"  new networks, place from 1 pair: {100 * np.mean(e):.1f} %")
+
+# from here on only which pairs are easy and which are hard: the means of the tables are taken off
+
+
+def place(run, age, damage="", stages="34"):
+    return np.mean([by_shape.locate(shape(mine["|".join([run, age] + ([damage] if damage else []) + [layer])]))[0] for layer in stages])
+
+
+def ages(run):
+    return sorted({k.split("|")[1] for k in mine if k.split("|")[0] == run and k.count("|") == 2}, key=lambda x: 1e9 if x == "last" else float(x))
+
+
+def damages(run, age):
+    found = {k.split("|")[2] for k in mine if k.split("|")[:2] == [run, age] and k.count("|") == 3}
+    return sorted(found, key=lambda x: (x.split()[0], float(x.split()[1]) * (-1 if x.split()[0] in ("levels", "window", "contrast") else 1)))
+
+
+def loss(before, after, own):
+    """places and the correlation of the foretold and the true loss of log d'"""
+    a, b = own.locate(shape(before))[0], own.locate(shape(after))[0]
+    return a, b, r(own.at(a) - own.at(b), before - after) if a != b else np.nan
+
+
+def ahead(before, after, own):
+    """the same for the way from the place to the start of the road: foretold before any degraded picture is seen"""
+    return r(own.at(own.locate(shape(before))[0]) - own.at(0.0), before - after)
+
+
+if section("5.1 learning goes forward"):
+    print("  place of ResNet-18 (mean of stages 3 and 4) by rounds; a round: 100,000 pictures shown")
+    for run in sorted({k.split("|")[0] for k in mine}):
+        print(f"    {run:18s}" + " ".join(f"{x}: {place(run, x):.2f}" for x in ages(run)))
+    print("  1,000 classes, other pictures: place by the number of pictures that were learned (the first 60 dishes)")
+    t = load("families_learning")
+    runs = [(n, f"take{n}|20") for n in (1000, 3000, 10000, 30000, 100000)] + [(20000 * n, f"f_names_1000_{n}|last") for n in (10, 24, 63)]
+    for f in ("kinds", "breeds", "patterns", "dishes"):
+        line, few = make_road(networks(f), only_shape=True), len(t[f"take1000|20|3|{f}"])
+        i, j = np.triu_indices(int(round((1 + (1 + 8 * line.curve.shape[1]) ** 0.5) / 2)), 1)
+        first = (i < (size := int(round((1 + (1 + 8 * few) ** 0.5) / 2)))) & (j < size)
+        line.curve = shape(line.curve[:, first])
+        cut = lambda v: v[first] if len(v) == len(first) else v
+        print(f"    {f:10s}" + " ".join(f"{n}: {np.mean([line.locate(shape(cut(t[f'{r}|{layer}|{f}'])))[0] for layer in '34']):.2f}" for n, r in runs if f"{r}|3|{f}" in t))
+
+if section("5.2 damage goes back"):
+    for run in ("names", "self"):
+        whole = {x: [shape(mine[f"{run}|{x}|{layer}"]) for layer in "34"] for x in ages(run)}
+        print(f"  {run}, 60 rounds, place {place(run, '60.00'):.2f};   damage: place, nearest age, difference from it and from the last age (%)")
+        for damage in damages(run, "60.00"):
+            v = [shape(mine[f"{run}|60.00|{damage}|{layer}"]) for layer in "34"]
+            d = {x: 100 * np.mean([rms(a - b) for a, b in zip(v, w)]) for x, w in whole.items()}
+            x = min(d, key=d.get)
+            print(f"    {damage:14s}{place(run, '60.00', damage):.2f}  {x:>6s}  {d[x]:.1f}  {d['60.00']:.1f}")
+    t, small = {k: v for k, v in damaged.items() if k.split("|")[1].split()[0] not in ("grey", "shuffled")}, load("families_damage")
+    own = {q: make_road(places, q, True) for q in KINDS}
+    print("  public networks, 365 kinds of places, last two layers: place, place under damage, r")
+    back = []
+    for k, v in sorted(t.items()):
+        q, damage, layer = k.split("|")
+        if layer in layers[q][-2:]:
+            a, b, c = loss(places[q, layer], v, own[q])
+            back.append(np.sign(b - a))
+            print(f"    {q:10s}{damage:12s}{layer}   {a:.2f} -> {b:.2f}   {c:.2f}")
+    print(f"    back {back.count(-1)}, still {back.count(0)}, forward {back.count(1)}")
+    back = []
+    for f in ("kinds", "breeds", "patterns"):
+        own_f = {q: make_road(networks(f), q, True) for q in KINDS}
+        for k, v in small.items():
+            g, q, damage, layer = k.split("|")
+            if g == f and damage in STRONG:
+                a, b, _ = loss(small[f"{f}|{q}|normal|{layer}"], v, own_f[q])
+                back.append(np.sign(b - a))
+    print(f"  objects, breeds, textures, five strong kinds of damage: back {back.count(-1)}, still {back.count(0)}, forward {back.count(1)} of {len(back)}")
+
+    print("  which way does an eye go when one cue is taken away?")
+    for damage, what in (("grey 1", "grey pictures: no colour, the first cue"), ("shuffled 4", "squares at random places: no layout, no outline, the last cues")):
+        way = [(place(run, "60.00", damage, x), place(run, "60.00", "", x)) for run in ("names", "self") for x in "34"]
+        way += [(own[k.split("|")[0]].locate(shape(v))[0], own[k.split("|")[0]].locate(shape(places[k.split("|")[0], k.split("|")[2]]))[0]) for k, v in damaged.items() if k.split("|")[1] == damage]
+        move = np.array([b - a for a, b in way])
+        print(f"    {what}: forward {(move < 0).sum()}, still {(move == 0).sum()}, back {(move > 0).sum()} of {len(move)}, at most {max(move.max(), 0):.2f} back")
+
+if section("5.3 which pairs become hard"):
+    rows = [(f"{run} {damage}", *loss(mine[f"{run}|60.00|{layer}"], mine[f"{run}|60.00|{damage}|{layer}"], by_shape)) for run in ("names", "self") for damage in damages(run, "60.00") for layer in "34"]
+    own = {q: make_road(places, q, True) for q in KINDS}
+    rows += [(k, *loss(places[k.split("|")[0], k.split("|")[2]], v, own[k.split("|")[0]])) for k, v in damaged.items()]
+    first = [ahead(mine[f"{run}|60.00|{layer}"], mine[f"{run}|60.00|{damage}|{layer}"], by_shape) for run in ("names", "self") for damage in damages(run, "60.00") for layer in "34"]
+    first += [ahead(places[k.split("|")[0], k.split("|")[2]], v, own[k.split("|")[0]]) for k, v in damaged.items()]
+    c = np.array([(a - b, x, y) for (_, a, b, x), y in zip(rows, first) if np.isfinite(x)])
+    far = c[c[:, 0] >= 0.2, 1]
+    print(f"  {len(c)} cases in which the place moved: correlation of the foretold and the true loss positive in {(c[:, 1] > 0).sum()};  {len(far)} cases that went back by .2 or more: {far.min():.2f} to {far.max():.2f}")
+    early = c[c[:, 0] >= 0.2, 2]
+    print(f"  the same {len(early)} cases, foretold without a degraded picture (the way to the start of the road): {early.min():.2f} to {early.max():.2f}")
+    print(f"  stage 3, 75 % hidden: r {loss(mine['names|60.00|3'], mine['names|60.00|hidden 0.75|3'], by_shape)[2]:.2f}")
+
+if section("6 only a part of the picture is shown"):
+    t, both, speed = load("tiles"), [], []
+    for q in KINDS:
+        own = make_road(places, q, True)
+        for layer in layers[q]:
+            v = [t[f"{q}|{layer}|{x}"] for x in ("1.0", "0.9", "0.75", "0.5", "0.25", "0.1")]
+            s = [own.locate(shape(x))[0] for x in v]
+            n = np.log(t[f"left|{q}|{layer}"][1]) / np.log(0.9)
+            print(f"    {q:10s}{layer}  N {n:.2f}   places with 100, 90, 75, 50, 25, 10 % of the squares: " + " ".join(f"{x:.2f}" for x in s))
+            if s[0] > 0.3:
+                speed.append((n, s[0] - s[3]))
+            if layer in layers[q][-2:]:
+                both.append((r(v[0], own.start), r(v[-1], own.start), r(v[0], own.end), r(v[-1], own.end)))
+    x = np.mean(both, 0)
+    print(f"  last two layers, all squares -> 10 %: correlation with the start {x[0]:.2f} -> {x[1]:.2f}, with the end {x[2]:.2f} -> {x[3]:.2f}")
+    a, b = np.array(speed).T
+    print(f"  N and the way back with half of the squares: rank correlation {spearmanr(a, b)[0]:.2f} ({len(speed)} layers)")
+
+if section("7 the end of the road"):
+    last = {n: f"{n}|{layer}" for n, layer in (("vgg", 5), ("inception", 5), ("resnet", 4), ("convnext", 4), ("swin", 4), ("vit", 4), ("efficientnet", 4), ("densenet", 4), ("dino", 4), ("clip", 4), ("dinoresnet", 4), ("mae", 4), ("resnet18", 4)) if f"{n}|{layer}" in everything}
+    rest = {}
+    for n, k in last.items():
+        own = make_road(places, n) if n in KINDS else road
+        rest[n] = everything[k] - own.at(own.locate(everything[k])[0])
+    same = [n for n in last if n not in ("dino", "clip", "dinoresnet", "mae")]  # these learned the 1,000 classes of ImageNet
+    print(f"  what the road leaves over in the last layer: r between networks that learned the 1,000 classes {np.mean([r(rest[a], rest[b]) for i, a in enumerate(same) for b in same[i + 1 :]]):.2f}, with the others {np.mean([r(rest[a], rest[b]) for a in same for b in last if b not in same]):.2f}")

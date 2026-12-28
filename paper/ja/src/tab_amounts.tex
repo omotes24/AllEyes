@@ -1,0 +1,19 @@
+% written by gen/tables.py
+\begin{table}[t]
+\caption{\textbf{学習は手がかりを足し, 劣化は手がかりを減らす.} 1,000クラスの分類を学習した ResNet-18 の, 最後の2段の平均. 上2段は手がかりの量 $a_c$, それより下は, 学習後の量のうち残る割合(\%)である.}
+\label{tab:amounts}
+\centering\footnotesize\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}l r r r r@{}}\toprule
+ & 色 & テクスチャ & 配置 & 輪郭\\\midrule
+学習前の量 & 4.8 & 2.1 & 0.6 & 0.3\\
+学習後の量 & 11.1 & 9.7 & 2.9 & 8.6\\
+\midrule
+白黒にする & 27 & 99 & 101 & 100\\
+16個に切って並べ替える & 98 & 84 & 42 & 33\\
+\midrule
+75\%を隠す & 64 & 22 & 29 & 8\\
+ぼかす(6画素) & 79 & 36 & 46 & 34\\
+雑音を加える(0.8) & 60 & 35 & 67 & 36\\
+重みを壊す(0.6) & 65 & 62 & 59 & 42\\
+\bottomrule\end{tabular}
+\end{table}

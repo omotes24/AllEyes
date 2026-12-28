@@ -1,17 +1,17 @@
-% All Eyes See One World Through Fog -- Japanese manuscript, preprint (style file: the official neurips_2026.sty, unmodified, with its option preprint)
+% All Eyes Walk One Road -- Japanese manuscript, preprint (style file: the official neurips_2026.sty, unmodified, with its option preprint)
 % build: latexmk main.tex  (latexmkrc: upLaTeX + upBibTeX + dvipdfmx).  Overleaf: Menu > Compiler > LaTeX.
 \documentclass[dvipdfmx,uplatex]{article}
 \PassOptionsToPackage{numbers,compress}{natbib}
 \usepackage[preprint]{neurips_2026}
 \input{preamble}
 \input{numbers}
-\title{All Eyes See One World Through Fog}
+\title{All Eyes Walk One Road}
 \author{Kotaro Omote\\Keio University\\\texttt{kotaro3150@keio.jp}\And Jin Nakazawa\\Keio University\\\texttt{jin.nakazawa@keio.jp}}
-\hypersetup{pdftitle={All Eyes See One World Through Fog},pdfauthor={Kotaro Omote, Jin Nakazawa}}
+\hypersetup{pdftitle={All Eyes Walk One Road},pdfauthor={Kotaro Omote, Jin Nakazawa}}
 \begin{document}
 \maketitle
 \begin{abstract}
-本論文は, ネットワークが自然画像を見分ける能力を, たった1つの数で表せることを示す. 2つの画像集合の見分けやすさは, この数(視力)と, 集合の間の距離の積になる. 構造や層を変えても, 画像をぼかしても, 学習前に戻しても, 変わるのは視力だけであり, 同じ世界を, 濃さの違う霧を通して見ているのに等しい. この法則は\anObs 通りの条件でばらつきの\anShare\%を説明し, 人の視覚でも成り立つ. 自然画像の違いは多くの原因からなり, 色にも形にも同じ割合で現れるからである. 学習は視力を高めるので, 物体の分類を学習すると, 料理やテクスチャの違いも同じ倍率で見分けやすくなる. 視力を測れば分類や分布外検知の性能が分かり, 自然な違いを答える課題なら, 学習の効果も学習前に計算できる. コードは\url{https://github.com/omotes24/AllEyes}で利用できる.
+ネットワークは, どの画像とどの画像を, どれだけ見分けられるのか. 本論文は, その答えが, 構造や学習方法によらず, たった1つの数で決まることを示す. どのネットワークの見え方も, 同じ1本の道の上にある. 道を進むことは, 色, テクスチャ, 輪郭という手がかりを, 同じ順に足していくことである. だから, 違うのは, 何が得意かではなく, どこまで進んだかである. 学習すると, この道を前へ進む. 画像をぼかす, 隠す, 重みを壊すといった劣化を加えると, 同じ道を戻る. 道のどこにいるかは, 画像集合を1組測れば分かる. それだけで, 残りの\nRestOne 組の見分けやすさを, 誤差約10\%で予測できる. コードは\url{https://github.com/omotes24/AllEyes}で利用できる.
 \end{abstract}
 \suppressfloats[t]   % the first figure goes to the second page
 \input{sec1}
@@ -21,7 +21,6 @@
 \input{sec5}
 \input{sec6}
 \input{sec7}
-\input{sec8}
 {\footnotesize\setlength{\bibsep}{2pt plus 0.5pt}\bibliographystyle{unsrtnat}\bibliography{refs}}
 \clearpage
 \input{appendix}

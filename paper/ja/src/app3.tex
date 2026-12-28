@@ -1,311 +1,68 @@
 % app3.tex -- further results
-\section{追加の結果}\suppressfloats[t]   % its first figure goes to the next page
+\section{追加の結果}
 \label{app:results}
-\subsection{提示条件の影響}
-\label{app:conditions}
-図\ref{fig:law}に, VGG16 で提示条件, 層, 学習段階を変えたときの\nPairs 組の $d'$ と, 人の結果を示す. どの場合も, 点は原点を通る直線に沿って並ぶ. 表\ref{tab:observers}は, \nCondNets 種類のネットワークでの $d'$ の比と誤差である. 劣化によって $d'$ が下がる割合が組によらないことは, 組の間の広がりからも確かめられる. 劣化の前後の $\log d'$ の標準偏差の比は, \coCases 通りの中央値で\coSlope (10--90\%の範囲で\coSlopeMin--\coSlopeMax)であり, 見分けにくい組ほど先に見えなくなるという傾向はない.
+\subsection{すべての層}
+\label{app:layers}
+表\ref{tab:layers}に, 365種類の場所での, すべての層の位置と誤差を示す. 浅い層から中ほどの層では, 道の誤差は測定の誤差とほぼ同じである. 認識を学習したネットワークの最後の2層では, 誤差は測定の誤差の約3倍になる. 画像を作るネットワークでは, 中央に近い層で2--3倍になる. 表\ref{tab:places}に, ほかの4種類の画像での位置を示す.
 
-\begin{figure}[t]\centering
-\figinput{fig_law}
-\caption{\textbf{条件を変えると, すべての組の $d'$ が同じ割合で変わる.} \figLawNet で測った\nPairs 組と, 人の\huPairs 組(右下). 赤い線は原点を通る直線で, 数字はその傾き.}
-\label{fig:law}
-\end{figure}
+\input{tab_layers}
+\input{tab_places}
 
-\begin{table}[t]
-\caption{\textbf{劣化による $d'$ の比と誤差.} \nPairs 組の $d'$ の, 劣化前に対する比の幾何平均と, 誤差(かっこ内, \%). すべての層の特徴を合わせて使った. 空欄は, 入力の大きさを変えられないネットワーク.}
-\label{tab:observers}
-\centering\footnotesize\setlength{\tabcolsep}{3.4pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular}{@{}l*{8}{c}@{}}\toprule
- & 白黒化 & \two{ぼけ}{(4画素)} & \two{雑音}{(0.4)} & \two{コントラスト}{(1/20)} & \two{遮蔽}{(50\%)} & \two{減色}{(2段階)} & \two{視野制限}{(50\%)} & \two{重みへの}{雑音(0.4)}\\\midrule
-\inputrows{tab_observers}
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{道を固定した後で測ったネットワーク}
+\label{app:new}
+表\ref{tab:new}に, 4種類のネットワークから作った道を固定した後で測った, \nNew 種類のネットワークの結果を示す. 道の誤差は, どのネットワークでも, 1つの数を使うほかの方法だけでなく, 主成分を2つか3つ使う方法より小さい. 位置は, 層が深くなるほど先へ進む. 例外は, EfficientNet-B0 の最後の2段が等しいことと, MAE で学習した ViT の最後の層がわずかに手前にあることだけである. 1組だけから位置を決めたときの誤差は, 平均\errNewOne\%である.
 
-\para{劣化の組み合わせ.} 白黒化とぼけのように2つの劣化を重ねると, 視力の比は, それぞれの比の積になると予想される. \prCases 通りの組み合わせで, 測った比は積の\prRatio 倍(10--90\%の範囲で\prMin--\prMax 倍)だった. ただし, コントラスト低下と雑音の組み合わせでは, 積の\prSame 倍まで下がる. どちらも, 信号と雑音の比を下げるためである.
+\input{tab_new}
 
-\para{チャネルの数.} 式\eqref{eq:add}をチャネルに当てはめると, 無作為に選んだ $m$ 個のチャネルだけを使う観測者の $g^2$ は $m$ に比例し, 式\eqref{eq:full}から, $1/d'^2$ は $1/m$ の1次式になる. VGG16 と Inception-v3 の\chLayers の段で $m$ を8から最大512まで変えると, 典型的な $d'$ は\chMin から\chMax まで変わり, 1次式からの誤差は最大\chWorst\%だった.
+\subsection{主成分の数}
+\label{app:measure}
+$d'$ の計算に使う主成分の数を変えると, $d'$ の値は全体に変わる. それでも, 1つの数を使う方法の中で道が最も正確であることは変わらない(表\ref{tab:measure}).
+\input{tab_measure}
 
-\subsection{違いの種類と $d'$ の上限}
-\label{app:road}
-図\ref{fig:road}に, 視力と, 種類ごとの典型的な $d'$ の関係を示す. 横軸の視力は, 縦軸の種類を使わずに求めた. 学習済みのネットワークも, 学習前のネットワークも, 劣化した画像も, 学習の途中のネットワークも, 式\eqref{eq:full}の曲線に沿って並ぶ. 当てはめたのは, 種類ごとの $\delta$ と $c$ だけである.
-
-\begin{figure}[t]\centering
-\figinput{fig_road}
-\caption{\textbf{違いの種類によらず, $d'$ は視力の関数になる.} 横軸は, 縦軸の種類の画像集合を使わずに求めた視力 $g$. 赤い線は式\eqref{eq:full}. 1つの点が1つの観測者を表す. 視力が\foMax を超える\foOut 個の点(どれも最後の層)は, 図の範囲の外にある.}
-\label{fig:road}
-\end{figure}
-
-物体や品種の違いは, 視力とともに大きくなり続けるが, 17種類の画像集合の違いは, $d'$ が\foCworlds の付近で頭打ちになる. さまざまな被写体を含む画像集合では, 視力が上がると, 集合の中のばらつきも大きく見えるようになるからである. 視力が\foSplit を超える観測者では, 17種類の画像集合の誤差は, 上限 $c$ を考慮すると\foNoC\%, しないと\foWithC\%である.
-
-上限は組によって違う. 17種類の画像集合の組ごとに $\delta$ と $c$ を求めると, 両者はほぼ比例していた(対数どうしの相関\ceR, 傾き\ceSlope). 上限がすべての組で等しいなら, 視力が8を超える観測者では, $\log d'$ の標準偏差は\ceSame\%まで縮むはずである. 実際には, 視力が3より低い観測者で\ceLow\%, 8を超える観測者で\ceHigh\%であり, 縮まない. そのため, 上限に近い観測者でも, 組の間の $d'$ の比は保たれる.
-
-表\ref{tab:classes}に, 種類ごとの組の結果を示す. よく似た画像集合の間でも, 法則の精度は変わらない. 視力が\foSplit を超える観測者での誤差\foHigh\%には, 学習したクラスに含まれる違い(付録\ref{app:taught})が含まれ, 除くと\foHighNot\%になる. 残りにも, 学習の影響が含まれる可能性がある. 画像と文章の対応を学習した CLIP の最後の層では, 料理の $d'$ が法則の\foClipFood 倍になる. 学習に使った文章には料理の名前も含まれる.
-
-\begin{table}[t]
-\caption{\textbf{画像集合の種類ごとの精度.} 標準偏差は $\log d'$ のもの(\%). 相関と誤差は, 観測者ごとの値の中央値. 空欄は測定していないもの.}
-\label{tab:classes}
-\centering\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}lccccccc@{}}\toprule
- & & & \multicolumn{2}{c}{ネットワークの違い} & \multicolumn{3}{c}{提示条件の違い}\\\cmidrule(lr){4-5}\cmidrule(l){6-8}
-画像集合 & 組の数 & 標準偏差 & 相関 & 誤差 & 条件の数 & 相関 & 誤差\\\midrule
-\inputrows{tab_classes}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{すべてのネットワークと層}
-\label{app:all}
-表\ref{tab:all}に, 17種類の画像集合について, ネットワークと層ごとの結果を示す. 誤差が大きいのは, 拡散モデルの中間の層である. この層は, 画像の縮小や圧縮の跡に敏感である. 跡の違いは, 自然な違いではなく, データセットの作成手順の違いから生じる. すべての画像を同じ手順で処理し直すと(縦横128画素に縮小して256画素に戻す), 誤差が30\%を超えていた\evN つの層の平均は, \evBefore\%から\evAfter\%に下がる.
-
-\begin{table}[t]
-\caption{\textbf{ネットワークと層ごとの精度.} 平均は, \nPairs 組の $d'$ の幾何平均. 相関と誤差(\%)は, 同じ構造のネットワークを除いて求めた $\delta$ に対する値. 空欄は測定していないもの.}
-\label{tab:all}
-\centering\fontsize{7.2}{8.4}\selectfont\setlength{\tabcolsep}{2.3pt}
-\begin{tabular}[t]{@{}llccccc@{}}\toprule
- & & \multicolumn{3}{c}{元の画像} & \multicolumn{2}{c}{処理を統一}\\\cmidrule(lr){3-5}\cmidrule(l){6-7}
-\textbf{学習済み} & 層 & 平均 & 相関 & 誤差 & 相関 & 誤差\\\midrule
-\inputrows{tab_all_a}
-\bottomrule
-\end{tabular}\hfill
-\begin{tabular}[t]{@{}llccccc@{}}\toprule
- & & \multicolumn{3}{c}{元の画像} & \multicolumn{2}{c}{処理を統一}\\\cmidrule(lr){3-5}\cmidrule(l){6-7}
-\textbf{学習前} & 層 & 平均 & 相関 & 誤差 & 相関 & 誤差\\\midrule
-\inputrows{tab_all_b}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{主成分の数と測定誤差}
-\label{app:robust}
-主成分の数 $K$ を増やすと, 使える手がかりが増えるので $d'$ は大きくなるが, 組の間の関係はほとんど変わらない. $K=150$ のときの $\log d'$ との相関は, 中央値で, $K=50$ なら\roA, $K=500$ なら\roB である. 観測者と組の相性による成分は, $K=50,\,150,\,500$ で, \roRestA\%, \roRestB\%, \roRestC\%である. 写真を600枚に減らしたときの, 1\,000枚のときに対する誤差は\noiseErr\%で, 法則の誤差よりずっと小さい.
-
-\subsection{人の視覚}
-\label{app:people}
-表\ref{tab:human}に, 当てはめに使わなかった参加者の回答の予測を示す. 各実験の4人のうち3人の回答で当てはめ, 残りの1人の回答を予測した. 条件ごとの $\delta$ のずれの大きさを推定すると, \huTau\%だった(実験ごとのずれは\huTauExp\%). 図\ref{fig:one}(c)の相関\huNetR は, 物体の名前を無作為に入れ替えた場合には, 2万回のうち1度も\huChance を超えなかった. 学習前のネットワークだけから求めた $\delta$ でも, 相関は\huNetBefore である.
-
-\begin{table}[t]
-\caption{\textbf{人の回答の予測.} 当てはめに使わなかった参加者の, 1回答あたりの対数尤度. 大きいほどよい.}
-\label{tab:human}
-\centering\footnotesize\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular}{@{}lcc@{}}\toprule
-モデル & $\delta$ の表の数 & 対数尤度\\\midrule
-すべての組で $\delta$ が等しい & 0 & \huLLuni\\
-\textbf{すべての条件で $\delta$ が共通(霧の法則)} & 1 & \textbf{\huLLlaw}\\
-実験ごとに $\delta$ が異なる & \huExps & \huLLexp\\
-条件ごとに $\delta$ が異なる & \huConds & \huLLcond\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{未使用のネットワークと画像}
-\label{app:unseen}
-表\ref{tab:unseen}に, $\delta$ の推定に使っていないネットワークと, 1種類の手がかりだけを使う観測者の結果を示す. 図\ref{fig:unseen}は, 画像集合ごとの結果である. 新しい写真3種類は, もとの17種類と同じように, 1のまわりに集まる. 線画, 文字画像, 衛星画像, 道路標識では, 観測者によって大きくばらつく. たとえば線画は, 色だけの観測者や学習前のネットワークには法則よりも見分けやすく, DINOv2 や CLIP には見分けにくい.
-
-低解像度の写真のばらつきは, 拡大の跡という1つの原因から生じる. すべての画像を縦横64画素に縮小してから戻し, 跡を統一すると, 観測者によるばらつきは\fsStlBefore\%から\fsStlAfter\%に下がり, ほかの写真と同程度になる. 線画では\fsSketchBefore\%から\fsSketchAfter\%で, ほとんど変わらない.
-
-\begin{table}[t]
-\caption{\textbf{未使用のネットワークと画像に対する精度.} $\delta$ は, もとの\nNets 種類のネットワークだけから求めた. 新しい写真は, SUN, ImageNet-O, ImageNet-V2 を加えてできる\fsPairs 組で, 視力はもとの画像集合だけから求めた.}
-\label{tab:unseen}
-\centering\footnotesize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}llccccc@{}}\toprule
- & & & \multicolumn{2}{c}{もとの\nPairs 組} & \multicolumn{2}{c}{新しい写真}\\\cmidrule(lr){4-5}\cmidrule(l){6-7}
- & 観測者 & $d'$ の平均 & 相関 & 誤差 & 相関 & 誤差\\\midrule
-\inputrows{tab_unseen}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]\centering
-\figinput{fig_unseen}
-\caption{\textbf{新しい写真は法則に従い, 写真でない画像は従わない.} 各画像集合と17種類の画像集合の間の $d'$ の, 法則に対する比. 点は観測者. もとの17種類の値は, その画像集合を使わずに視力を求めたもの.}
-\label{fig:unseen}
-\end{figure}
-
-\subsection{手がかりごとの見分けやすさ}
+\subsection{手がかりの量}
 \label{app:cues}
-図\ref{fig:aspect}に, 1種類の手がかりだけを使う4つの観測者の結果を示す. 色だけの観測者と輪郭だけの観測者は, 共通の情報をほとんどもたないが, $\log d'$ の相関は\asColourOutline である. 右端は, 3種類の手がかりを合わせた観測者の $d'$ と, 手がかりごとの $d'^2$ の和から計算した $d'$ の比較で, 比は\asSum, 誤差は\asSumErr\%である. 情報が重なるテクスチャと輪郭の組では, 比は\asOverlap に下がる.
+\para{手作りの目.} 学習を一切していない4つの目を使う. 色だけの目は, 赤, 緑, 青をそれぞれ5段階に分けた125色の割合を見る. テクスチャだけの目は, 画像を6つの大きさに縮小し, それぞれで, 8つの方向の輪郭の強さを画像全体で平均する. 配置だけの目は, 白黒にした画像を縦横12個ずつの升目に分け, それぞれの明るさを見る. 輪郭だけの目は, 明暗の輪郭の方向の割合を, 画像を縦横4つずつに分けた16か所で求める. どの目も, ネットワークの層と同じ手順で $d'$ を測る.
 
-\begin{figure}[t]\centering
-\figinput{fig_aspect}
-\caption{\textbf{どの手がかりからも, 同じ距離が得られる.} 左の4つは, 1種類の手がかりだけを使う観測者の $d'$. 右端は, 3種類の手がかりを合わせた観測者の $d'$ と, 式\eqref{eq:add}による計算の比較.}
-\label{fig:aspect}
-\end{figure}
+\para{量の求め方.} 式\eqref{eq:cues}の4つの $a_c$ は, $\log d'$ の誤差が最も小さくなるように, 0以上の範囲で決める. $d'$ の2乗が和になるのは, 手がかりが互いに独立なときである. 写真の4つの手がかりは, ほぼ独立である. 4つの手がかりをすべて使う手作りの目を作ると, その $d'^2$ は, 1つずつ使う4つの目の $d'^2$ の和の\addLo--\addHi 倍(中央値)で, 組による違いは\addErrLo--\addErrHi\%しかない(物体, 品種, テクスチャ, 料理). $d'$ の1乗や4乗の和にしても, 誤差は\powLo--\powHi\%で, ほとんど変わらない. 2乗を使うのは, 測定からではなく, 理論から決めたことである. 365種類の場所を重複を許して選び直し, 60回計算し直すと, 表\ref{tab:amounts}の残る割合の95\%区間は, どれも$\pm$13ポイントに収まる. 学習で輪郭が増える倍率は, 学習前の量が小さいために幅が広く, 15--86倍である.
 
-よく似た画像集合では, 1種類の手がかりだけの観測者と $\delta$ の相関は\asAlikeLo--\asAlikeHi に下がる(表\ref{tab:aspects}). しかし, 4種類を合わせると\asAllLo--\asAllHi に上がり, ネットワークどうしの相関と同程度になる. 料理101種類の\foodPairs 組では, 色だけで\asFoodColour, 輪郭だけで\asFoodOutline であるのに対し, 4種類を合わせると\asFoodAll で, ネットワークどうしの\faFoodR とほぼ等しい. 学習をしなくても, 手がかりを増やせば共通の $\delta$ に近づく.
+図\ref{fig:map}の座標で見ると, 4つの手がかりの和で作れる表は, 道に沿って0.4まで進み, そこで止まる. その先へ進むには, 別の手がかりが要る.
 
-\begin{table}[t]
-\caption{\textbf{手がかりを合わせると, 共通の $\delta$ に近づく.} $\log d'$ と, ネットワークから求めた $\log\delta$ の相関. 右端は, 1つのネットワークの層と, ほかのネットワークの間の相関の中央値.}
-\label{tab:aspects}
-\centering\footnotesize\setlength{\tabcolsep}{6.5pt}\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}lccccccc@{}}\toprule
- & & \multicolumn{4}{c}{1種類の手がかり} & 4種類の & ネットワーク\\\cmidrule(lr){3-6}
-画像集合 & 組の数 & 色 & 配置 & テクスチャ & 輪郭 & 手がかり & どうし\\\midrule
-\inputrows{tab_aspects}
-\bottomrule
-\end{tabular}
-\end{table}
+\para{ほかの種類の画像.} 表\ref{tab:cues}に, ほかの4種類の画像での結果を示す. 色とテクスチャの量は, どの種類の画像でも, 道を進むほど増える. 犬と猫の品種と料理では, 配置と輪郭も同じように増える. 物体とテクスチャでは, 輪郭の量は小さく, 位置との関係もはっきりしない.
+\input{tab_cues}
 
-\subsection{法則の誤差と原因の数}
-\label{app:error}
-図\ref{fig:why}(a)に, \erCases 通りの条件での誤差を示す. 失われる手がかりが多いほど誤差は大きくなり, 1つの定数 $\kappa=\erKappa$ で決まる曲線に従う. ネットワークを変えた場合も同様である. 性能の高いネットワーク(\plRef)を基準にすると, $d'$ の平均が3より小さい層では誤差が\plWeak\%, 6より大きい層では\plStrong\%である(拡散モデルを除く). 性能の高いネットワークの表現が互いに近づくこと~\cite{huh2024platonic}は, 視力が高いほど, 共通の $\delta$ が小さな誤差で現れることとして理解できる.
+\para{公開ネットワークで手がかりを奪う.} 表\ref{tab:ops}に, 公開されている4種類のネットワークに, 白黒の画像と, 並べ替えた画像を見せた結果を示す. どのネットワークでも, 白黒で最も減るのは色であり, 並べ替えで最も減るのは配置か輪郭である. ただし, DINOv2 と CLIP の深い層では, 白黒にしても色の量は8割残る. 白黒の画像に色はないので, 残った分は, 色の違いと相関する別の手がかりである. 深い層での量は, その手がかりを直接使っていることを必ずしも意味しない. 最も浅い層では, 色の量は4種類とも\greyFirstLo--\greyFirstHi\%に減る.
+\input{tab_ops}
 
-\begin{figure}[t]\centering
-\figinput{fig_why}
-\caption{\textbf{自然な違いは一様に, 1つの原因による違いは個別に変わる.} (a) 劣化による $d'$ の比と誤差. 点は, ネットワーク, 層, 提示条件の組. 赤い曲線は命題\ref{prop:mix}で, 係数は $\kappa$ だけである. (b)(c) 劣化による $d'$ の比. 青は自然な\nPairs 組, 赤は, ImageNet の写真と, 1つの原因だけを変えた別の写真の組.}
-\label{fig:why}
-\end{figure}
+\para{意味.} 場所の名前の意味の近さは, 英語の名前を文の埋め込みモデル(all-MiniLM-L6-v2)に入力し, 埋め込みのコサイン類似度を1から引いたものである. この値と表の相関は, 道の始まりでも\meanRaw ある. 名前の近い場所は, 色やテクスチャも近いからである. そこで, 4つの手作りの目の $\log D_c$ で説明できる分を, 両方から除いてから相関を求めた.
 
-図\ref{fig:why}(b)(c)と表\ref{tab:artificial}は, ImageNet の写真と, 1つの原因だけを変えた別の写真の見分けやすさである. 元の条件では, どちらも見分けられる. 白黒化すると, 自然な違いはどの組も\brNatLo--\brNatHi 倍に収まるが, 色を除いた写真との違いは0になる. 表\ref{tab:causes}は, 原因の数 $k$ を変えた人工の画像集合の誤差である. 誤差は失われる手がかりの量にもよるので, 命題\ref{prop:mix}で換算した原因の数で比べる. 2つの画像集合の違いには, それぞれに加えた変換が寄与するので, 実際の原因の数は $2k$ に近い. 推定値がこれより小さいのは, 原因ごとに寄与が異なるためだと考えられる(付録\ref{app:proof_mix}).
+\subsection{劣化}
+\label{app:damage}
+\para{公開ネットワーク.} 表\ref{tab:public}に, 365種類の場所の写真を劣化させたときの, すべての層の結果を示す. VGG16 と Inception-v3 は, 深い層ほど長い距離を戻る. DINOv2 と CLIP の最後の層は, ほとんど戻らない. DINOv2 は画像の一部を隠して学習しており, CLIP は4億組の画像と文章で学習している. 位置が戻ったすべての場合で, 道から予測した低下と実際の低下の相関は正である.
 
-\begin{table}[t]
-\caption{\textbf{1つの原因による違い.} 元の条件での $d'$ と, 劣化による $d'$ の比. 1行目は, 自然な違いの95\%が入る範囲.}
-\label{tab:artificial}
-\centering\footnotesize\setlength{\tabcolsep}{3.7pt}\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{@{}lccccccccc@{}}\toprule
- & \multicolumn{3}{c}{VGG16} & \multicolumn{3}{c}{Inception-v3} & \multicolumn{3}{c}{DINOv2}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
-写真に加えた変化 & $d'$ & 白黒化 & ぼけ & $d'$ & 白黒化 & ぼけ & $d'$ & 白黒化 & ぼけ\\\midrule
-\inputrows{tab_artificial}
-\bottomrule
-\end{tabular}
-\end{table}
+表\ref{tab:damage}に, 物体, 品種, テクスチャでの結果を示す. ぼけ4画素, 雑音0.4, 75\%を隠す, 2階調, 重みの損傷0.4の5つを強い劣化とし, 本文ではこの\nBackAll 通りの場合を数えた. 白黒化, コントラストの低下, 視野の制限では, 位置の変化は小さく, 進む層もある. どの場合も, 道は, 評価するネットワークの種類を除き, 劣化していない画像から作った.
+\input{tab_public}
+\input{tab_damage}
 
-\begin{table}[t]
-\caption{\textbf{原因の数と誤差.} 劣化を加えたときの誤差(\%)の, \caNets と全層にわたる平均. 最後の行は, 誤差から求めた原因の数 $n=1/(4\kappa^2)$.}
-\label{tab:causes}
-\centering\footnotesize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular}{@{}lccccc@{}}\toprule
- & \multicolumn{4}{c}{1つの集合に加えた原因の数 $k$} & \\\cmidrule(lr){2-5}
-劣化 & 1 & 2 & 4 & 8 & 自然な違い\\\midrule
-\inputrows{tab_causes}
-\bottomrule
-\end{tabular}
-\end{table}
+\para{手がかりを奪ったときの向き.} 本文で数えた\nOps の目は, 公開ネットワークの18層と, 2つの ResNet-18 の最後の2段である. 白黒にして先へ進むのは, おもに浅い層である. 浅い層ほど, 色に頼る割合が大きいからである. 色を奪うと, 残るのは後から加わる手がかりなので, 道の先にいる目に似た見え方になる.
 
-\subsection{学習課題による違い}
-\label{app:tasks}
-図\ref{fig:tasks}(a)と表\ref{tab:questions}に, 5種類の課題を60エポック学習させた結果を示す. 自然な違いに関する課題では, クラスラベルを使わなくても, 学習していない違いが一様に見分けやすくなる. 一方, 無作為なラベルや色変換の予測では, 課題の正解率は上がるが, 視力はほとんど変わらない. 課題を解けるようになることと, 視力が高まることは, 別である.
+\para{最も近い学習の段階.} 表\ref{tab:age}に, ResNet-18 に劣化を加えたときに最も近い学習の段階を示す. 365種類の場所を選び直して計算し直しても, 強い劣化で若い段階が選ばれることは変わらない.
+\input{tab_age}
 
-\begin{figure}[t]\centering
-\figinput{fig_tasks}
-\caption{\textbf{視力の変化と, 学習したクラスの違い.} (a) 5種類の課題を学習させたときの視力. (b) 品種の $d'$ の, 法則に対する比. クラス分類を学習したネットワークの最後の層でだけ, 大きくなる.}
-\label{fig:tasks}
-\end{figure}
+\subsection{画像の枚数と課題}
+\label{app:pictures}
+\input{tab_pictures}
+\input{tab_full}
+表\ref{tab:pictures}に, 学習に使う画像の枚数を変えた結果を示す. 枚数を増やすほど, 位置は先へ進む. 例外は, 物体での, 1,000枚から3,000枚までと, 48万枚から126万枚までの2か所だけである. 先へ進めるのは, 学習の長さではなく, 画像の枚数である. 10万枚を200周(のべ2,000万枚)学習させると, 学習した画像の\longRight\%を正しく分類するようになるが, 位置は20周目の\placeLongA から\placeLong までしか進まない. 1,000枚から126万枚までに, 色の量は\takeColTimes 倍にしか増えないが, 輪郭の量は\takeOutTimes 倍になる.
 
-\begin{table}[t]
-\caption{\textbf{学習による $d'$ の倍率.} 60エポック学習した後の $d'$ の幾何平均の, 学習前に対する比. 赤は, 学習したクラスに含まれる違い. 正解率は, 学習に使った画像1万枚での値(対照学習では, 256枚の中から対応する画像を選べた割合).}
-\label{tab:questions}
-\centering\footnotesize\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular}{@{}lccccccc@{}}\toprule
- & & \multicolumn{3}{c}{どの課題でも学習していない違い} & \multicolumn{2}{c}{クラスに含まれる違い} & \\\cmidrule(lr){3-5}\cmidrule(lr){6-7}
-学習課題 & 正解率 & 17種類の集合 & テクスチャ & 料理 & 品種 & 物体 & 視力 $g$\\\midrule
-\inputrows{tab_questions}
-\bottomrule
-\end{tabular}
-\end{table}
+表\ref{tab:full}に, 126万枚を学習したネットワークに劣化を加えた結果を示す. 強くするほど位置は戻り, 見え方は学習の途中の自分に近づく. 隠す割合を25\%から75\%へ増やすと, 最も近いのは, 全体の25\%を学習した時点から\fullAgeHid\%を学習した時点へ移る.
 
-\subsection{学習したクラスに含まれる違い}
-\label{app:taught}
-学習していない種類の画像集合から視力を求め, 式\eqref{eq:full}で計算した $d'$ と, 品種および物体の $d'$ の実測値を比べた(図\ref{fig:tasks}(b), 表\ref{tab:taught}). ImageNet のクラス分類を学習した VGG16 と Inception-v3 では, 浅い層から中間の層まで, 比は1に近い. 最後の2つの層で急に大きくなり, Inception-v3 の最後の層では\taInc 倍になる. クラスを学習していない DINOv2 と CLIP では, この増加はほとんど見られない. ResNet-18 の最後の層では, 1\,000クラス分類で\taNamesPets 倍, 対照学習で\taSelfPets 倍である.
+答えの数を減らしても, 同じ道を進む. 意味の近いクラスをまとめて10クラスにし, 126万枚を学習させる. どの組が見分けやすいかだけから決めた位置は\placeTen で, 1,000クラスの場合(\placeFull)と同じである. ただし, 見分けやすさは全体に低い. 見分けやすさの平均も含めて決めた位置は\placeTenAll で, 1,000クラスの場合は\placeFullAll である.
 
-学習したクラスの間では, 組による差も小さくなる. 最後の層の $\log d'$ の標準偏差の, 学習前に対する比は, 1\,000クラス分類では, 物体で\taKindsSlope, 品種で\taPetsSlope だが, 対照学習では\taKindsSelf と\taPetsSelf である. 学習していない料理では, \taFoodSlope と\taFoodSelf で, ほとんど変わらない. クラスがすべて等しい距離に離れる神経崩壊~\cite{papyan2020collapse}に向かう変化は, 学習したクラスの違いだけに起きている.
+\subsection{出所の違う画像集合}
+\label{app:traces}
+表\ref{tab:error}の「出所の違う17の画像集合」は, OpenOOD v1.5~\cite{zhang2023openood}に含まれる ImageNet の検証画像, iNaturalist, NINCO, OpenImage-O, SSB-hard, Places365, Textures と, FGVC-Aircraft, Caltech-101, Flowers-102, Food-101, Oxford-IIIT Pet, CelebA と, LSUN~\cite{yu2015lsun}の寝室, 橋, 教会, 塔である. 画像集合ごとに, 撮影や圧縮の方法が違う. ネットワークは, 写っているものだけでなく, こうしたファイルの癖も見分ける. どの癖に敏感かは, ネットワークによって違うので, 1つの数で予測したときの誤差は\errWorlds\%に増える. 本文で, 同じ手順で集められた画像だけを使ったのは, このためである.
 
-\begin{table}[t]
-\caption{\textbf{学習したクラスに含まれる違いの, 法則に対する比.} 1なら, 法則のとおりである. 右端が最後の層.}
-\label{tab:taught}
-\centering\footnotesize\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.04}
-\begin{tabular}{@{}lllccccc@{}}\toprule
-ネットワーク & クラス分類の学習 & 違い & \multicolumn{5}{c}{浅い層 \hspace{12mm} → \hspace{12mm} 最後の層}\\\midrule
-\inputrows{tab_taught}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{画像の枚数, クラスの数, 画像の大きさ}
-\label{app:take}
-表\ref{tab:take}に, 画像の枚数, クラスの数, 画像の大きさを変えて学習させた結果を示す. 視力は枚数とともに上がるが, クラスの数による差は小さい. どの条件でも, 学習していない3種類の違いは, ほぼ同じ倍率で見分けやすくなる.
-
-\begin{table}[t]
-\caption{\textbf{学習の条件と視力.} 学習による $d'$ の倍率と, 視力の変化. のべ枚数は, どれも200万枚である.}
-\label{tab:take}
-\centering\footnotesize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{@{}rrrcccc@{}}\toprule
-画像の枚数 & クラスの数 & 一辺(画素) & 17種類の画像集合 & テクスチャ & 料理 & 視力 $g$\\\midrule
-\inputrows{tab_take}
-\bottomrule
-\end{tabular}
-\end{table}
-
-画像が小さいと, 学習しても視力は十分に高まらない. 縮小によって細かい手がかりが失われると, 式\eqref{eq:add}の和が小さくなるからである. 表\ref{tab:small}に, 縮小した画像を見せたときの視力を示す. 128画素の画像で学習したネットワークの $g^2$ は, 64画素で\smHalfShare\%, 32画素で\smQuarterShare\%, 16画素で\smEighthShare\%が残る. 最初から32画素の画像だけで学習させても, $g^2$ は128画素の場合の\smLearnShare\%にとどまる. エポック数を3分の1にしても\smShareThousand\%, さらにクラスを10に統合しても\smShareTen\%で, この割合は学習の条件にほとんどよらない.
-
-\begin{table}[t]
-\caption{\textbf{画像の大きさと視力.} 縮小した画像を見せたときの視力(3段目の層). どちらも1\,000クラス分類を学習させた.}
-\label{tab:small}
-\centering\footnotesize\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.10}
-\begin{tabular}{@{}lcccc@{}}\toprule
- & \multicolumn{4}{c}{見せる画像の一辺(画素)}\\\cmidrule(l){2-5}
-ネットワーク & 128 & 64 & 32 & 16\\\midrule
-\inputrows{tab_small}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{学習課題の価値と視力}
-\label{app:which}
-表\ref{tab:which}に, \wvAll 種類の課題の計算値と実測値を示す. 計算値は, 学習前のネットワークの情報量 $I_0$ から求めた. クラスの数やエントロピー $H$ が同じでも, 学習後の視力は大きく違う. 1\,000種類の無作為なラベルと1\,000種類の色変換は, 1\,000クラス分類と同じ\wvHnames ナットのエントロピーをもつが, 視力を高めない.
-
-\begin{table}[t]
-\caption{\textbf{学習課題ごとの視力の計算値と実測値.} $H$ は答えのエントロピー, $I_0$ は学習前のネットワークがもつ情報量(ナット). ばらつきは, 4つの観測者で測った価値の対数の標準偏差, 基準は, 答えの数が同じ自然な課題の95\%点(付録\ref{app:value}). 学習前の視力は\wvStart, 1\,000クラス分類の学習後は\wvNamesG である. 線の下は, 価値がそろわない課題.}
-\label{tab:which}
-\centering\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{@{}lcccccccc@{}}\toprule
- & & & & \multicolumn{2}{c}{価値} & \multicolumn{3}{c@{}}{学習後の視力 $g$}\\\cmidrule(lr){5-6}\cmidrule(l){7-9}
-学習課題 & $H$ & $I_0$ & $I_0/H$ & ばらつき & 基準 & 計算値 & 実測値 & 差\\\midrule
-\inputrows{tab_which}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\para{価値がそろう課題とそろわない課題.} 図\ref{fig:premise}(a)に, 1種類の手がかりだけを使う4つの観測者がもつ情報量の割合を示す. 価値がそろう課題では, クラス分類でも, 蒸留でも, 動物か否かの2択でも, 割合は画像集合を見分けるときとほぼ同じになる. そろわない課題では, 割合が1つの手がかりに偏る. ぼけの強さではテクスチャが\wvBlurTex\%, 色変換では色が\wvTintColour\%を占める. 意味で統合した100クラスの画像に, クラスごとの縞模様を加えると, テクスチャの割合は\wvTexBefore\%から\wvTexAfter\%に増え, 学習後の視力は\wvSeenR (計算値\wvSeenF)にとどまった. 学習したネットワークは縞模様だけから答えており, 縞模様のない画像では, 正解率は\wvPlainSeen\%だった.
-
-\begin{figure}[t]\centering
-\figinput{fig_premise}
-\caption{\textbf{自然な違いを答える課題では, 手がかりの割合がそろう.} (a) 1種類の手がかりだけを使う, 学習していない4つの観測者が, 答えについてもつ情報量の割合. 赤字は価値がそろわない課題. (b) 価値のばらつき(表\ref{tab:which}の基準を1とする)と, 学習後の視力の実測値の計算値に対する比. 1つの点が1つの課題を表す.}
-\label{fig:premise}
-\end{figure}
-
-価値がそろわなくても, 視力が計算値まで高まることはある. 回転角の予測の計算値は\wvTurnF, 実測値は\wvTurnR である. 色の割合は回転しても変わらないので価値はそろわないが, 向きを答えるには写っているものを見分ける必要があり, ショートカットがないためだと考えられる. 逆に, 価値がそろっていても, ショートカットが隠れていることはある. 縞模様を薄くすると, 学習前のどの観測者にもほとんど見えず, 価値のばらつきは縞模様がないときと変わらない. しかし, 学習の途中から縞模様が手がかりに使われ, 視力は\wvHiddenR にとどまった(計算値\wvHiddenF, 縞模様のない画像での正解率\wvPlainHidden\%).
-
-学習前のネットワークが答えの何割を知っているか($I_0/H$)では, ショートカットは見分けられない. この割合は $v\,g_0^2/H$ であり, 課題だけでなく, ネットワークの視力にもよるからである. 弱いぼけの強さは\wvWeakKnown\%, 弱い雑音の強さは\wvNoiseKnown\%しか分からないが, 視力は計算値に届かない. 一方, 学習前の VGG16 は, 価値のそろう意味クラスタ(2)の答えを\wvVggKnown\%知っている.
-
-\para{対照学習の変換の強さ.} 変換の弱い対照学習では, 学習前のネットワークが答えの\wvNearKnown\%を知っている. 情報量は $H$ を超えないので, 視力が学習前の\wvNearUp 倍になれば答えはすべて分かり, それ以上は高まらない(計算値\wvNearF, 実測値\wvNearR). 変換を強くすると, 知っている割合は\wvSelfKnown\%に下がり, 視力は\wvSelfR まで高まる(計算値\wvSelfF). 対照学習に強い変換が必要なこと~\cite{chen2020simclr}は, 答えのエントロピーと価値の比から説明できる.
-
-\para{情報量と視力の比例.} 図\ref{fig:data}(a)に, 視力の異なるネットワークがもつ情報量を示す. クラス分類では, 情報量は $g^2$ に比例する. ラベルの半分を無作為に置き換えると, クラスの中心の間の距離が半分になるので, 式\eqref{eq:value}から, 価値は4分の1になるはずである. 測った傾きは, 元の\wvNoisyShare 倍だった.
-
-\begin{figure}[t]\centering
-\figinput{fig_data}
-\caption{\textbf{情報量, データ量と視力の関係.} (a) 固定したネットワークが課題の答えについてもつ情報量. 点は, 対照学習の途中のネットワーク(視力\wvEyeLo--\wvEyeHi). 傾きが課題の価値を表す. 「無作為」は, 無作為に10クラスに統合した課題. (b) 学習に使う画像の枚数と $g^2$. 線は, 1万枚以上に当てはめた $g^2=a+b\log N$. (c) 学習していない\pwPairs 組を距離で5つに分けた, 3つの群の誤り率の平均. 線は法則による計算.}
-\label{fig:data}
-\end{figure}
-
-\para{別の方法で測った価値.} 学習前の1点ではなく, 図\ref{fig:data}(a)のように視力の異なる複数のネットワークで測った傾きを価値としても, 結果は大きく変わらない. 価値がそろい, 複数のネットワークで測った\wvOld 種類の課題で, 計算値と実測値の差は, 典型的に\wvSevErr\%, 最大\wvSevWorst\%である. また, 学習前の VGG16 と Inception-v3 の計\wvNets の段で測っても, 1\,000クラス分類の価値は\wvNetLo--\wvNetHi で, 同じ方法で測った ResNet-18 の\wvNetOwn に近く, 課題の順位は変わらない. 1\,000クラス分類の価値を1とすると, 100クラスは\wvNetHundred, 10クラスは\wvNetTen, 意味クラスタ(2)は\wvNetTwo である(ResNet-18 では\wvOwnHundred, \wvOwnTen, \wvOwnTwo). 価値は, ネットワークではなく, 画像と課題で決まる.
-
-\para{データが少ない場合.} \wvFewKinds 種類の課題を, 3万枚と1万枚でも学習させた(表\ref{tab:few}). 実測値は計算値を\wvFewLo--\wvFewHi\%上回る. $k(g^2)$ は1\,000クラス分類で求めたが, 1万枚では1クラスあたり10枚しかなく, クラスそのものを覚えるための記述長が加わるので, $k$ を大きく見積もったと考えられる. データが少ないときは, 粗いクラスのほうが有利になる.
-
-\begin{table}[H]
-\caption{\textbf{画像の枚数を減らしたときの視力.} 計算値は, 表\ref{tab:which}と同じ方法による.}
-\label{tab:few}
-\centering\footnotesize\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{@{}lrccc@{}}\toprule
- & & \multicolumn{3}{c@{}}{学習後の視力 $g$}\\\cmidrule(l){3-5}
-学習課題 & 画像の枚数 & 計算値 & 実測値 & 差\\\midrule
-\inputrows{tab_few}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\para{選択肢の数と課題の組み合わせ.} 蒸留と対照学習では, 学習時と同じく, 256枚の中から答えを選ぶときの情報量を使った. 1万枚から選ばせると, 蒸留の情報量は\wvOtherI ナットから\wvOtherWholeI ナットに増え, 計算値は\wvOtherWhole になる(実測値\wvOtherR). 2つの課題の損失を足して学習させると, 式\eqref{eq:price}の左辺も2つの価値の和になる. 1\,000クラス分類と対照学習を同時に学習させると, 視力は\wvTwoR になり, どの課題を単独で学習させたときよりも高かった(計算値\wvTwoF).
-
-\subsection{誤り率のべき乗則}
-\label{app:power}
-図\ref{fig:data}(b)に, 画像の枚数と $g^2$ の関係を示す. 1万枚以上では $\log N$ に比例して増える. 傾き $b$ は課題によって違い, 1\,000クラスで\pwRate, 100クラスで\pwRateHundred, 10クラスで\pwRateTen である. 1万枚より少ないときは, 増え方が緩やかになる. 図\ref{fig:data}(c)は, 距離で分けた群ごとの誤り率である. 組ごとの指数の実測値と計算値の順位相関は, 1\,000クラスで\pwR, 10クラスで\pwRTen である. 10クラスでは, 指数は最も近い群で\pwNearTen, 最も遠い群で\pwFarTen と全体に小さいが, 距離が大きいほど速く減ることは変わらない.
+\subsection{隠した部分の数}
+\label{app:orders}
+表\ref{tab:order}に, 画像の部分を見せる割合を変えたときの位置と, 応答の減りやすさ $N$ を示す. $N$ は, 見せる割合をわずかに減らしたときに, 平均応答の差が割合の何乗で減るかを表し, 割合が1のときと0.9のときの応答の比から求めた. $N$ が大きい層は, 複数の部分がそろって初めて分かる違いに頼っている. $N$ が大きい層ほど, 部分の半分を隠したときに長い距離を戻る(\nSpeed 層の順位相関は\speedR). 画像の一部を隠して学習した DINOv2 の最後の層では, $N$ が0.46と小さい. ただし, $N$ は, 層が深いほど大きくなるとも, 学習すると大きくなるとも限らない.
+\input{tab_order}

@@ -1,98 +1,18 @@
 % app1.tex -- proofs
-\section{証明}
-\label{app:proofs}
-\subsection{命題\ref{prop:forced}(見分けやすさの指標)}
-\label{app:proof_forced}
-$\Sm$ の平方根の逆行列 $\Sm^{-1/2}$ と任意の直交行列 $\mathbf{Q}$ をとり, $\mathbf{A}=\mathbf{Q}\,\Sm^{-1/2}$ とおく. $\mathbf{A}$ は正則で, $\mathbf{A}\Sm\mathbf{A}^{\!\top}=\Id$ なので,
+\section{命題\ref{prop:tiles}の証明}
+\label{app:proof}
+画像 $x$ の部分の集合を $\{1,\dots,P\}$ とし, 集合 $S$ の部分だけを見せ, 残りを灰色に塗った画像を $x_S$ と書く. 部分の集合 $U$ について
 \begin{equation}
-D(\Delta,\Sm)=D(\mathbf{Q}\,\Sm^{-1/2}\Delta,\,\Id)
+h_U(x)=\sum_{V\subseteq U}(-1)^{|U|-|V|}f(x_V)
 \end{equation}
-である. $\mathbf{Q}$ を適切に選ぶと, $\mathbf{Q}\,\Sm^{-1/2}\Delta$ を, 長さを変えずに第1座標軸の向きにできる. したがって, $D$ の値は長さの2乗 $\Delta^{\!\top}\Sm^{-1}\Delta$ だけで決まる. \hfill$\square$
-
-$\Sm$ に2つの画像集合の共分散の平均を代入したものが, 式\eqref{eq:dprime}である. 2つの共分散の違いまで使うなら, 条件を満たす量はほかにもあるが, 本論文では平均の差だけを扱う. このような不変な量は, 画像の枚数が特徴の次元より少ないと意味を失うことが知られている~\cite{kornblith2019cka}. 本論文では, \nK 個の主成分に対して画像集合ごとに1\,000枚の画像を使い, 推定の偏りも取り除くので, この問題は生じない.
-
-\subsection{命題\ref{prop:fog}(霧の法則)}
-\label{app:proof_fog}
-雑音が加わった位置の共分散は, 画像集合 $X$ で $\mathbf{T}_X+\Id/g^2$ である. 命題\ref{prop:forced}から, 変換の行列は $d'$ に影響しない. $s=1/g^2$ とおくと,
+とおく. 包除原理から, すべての $S$ について
 \begin{equation}
-d'^2=\Delta^{\!\top}(\mathbf{T}+s\,\Id)^{-1}\Delta
+f(x_S)=\sum_{U\subseteq S}h_U(x)
 \end{equation}
-となる. $\mathbf{T}$ の固有値を $t_i$, $\Delta/|\Delta|$ の固有ベクトル方向の成分の2乗を $q_i$ とする($\sum_i q_i=1$). 正の数 $x_i$ の, 重み $q_i$ による調和平均を $H(x)=\bigl(\sum_i q_i/x_i\bigr)^{-1}$ と書くと,
-\begin{align}
-\frac{\delta^2}{d'^2}&=H(t+s)\\
-\frac{\delta^2}{c^2}&=H(t)\\
-\frac{\delta^2}{g^2\delta^2}&=H(s)
-\end{align}
-である. 調和平均は優加法的で, $H(t+s)\ge H(t)+H(s)$ が成り立つ. 両辺を $\delta^2$ で割ると, 命題の不等式になる. $q_i>0$ となる $t_i$ がすべて等しいとき, すなわち $\Delta$ が $\mathbf{T}$ の固有ベクトルであるとき, 等号が成り立つ. $s\to\infty$ では $H(t+s)/s\to1$ なので $d'/(g\,\delta)\to1$ となり, $s\to0$ では $H(t+s)\to H(t)$ なので $d'\to c$ となる. \hfill$\square$
-
-\subsection{式\eqref{eq:add}(手がかりの加法性)}
-\label{app:proof_add}
-独立な手がかり $a$ が, それぞれ $z(x)+\varepsilon_a/g_a$ を与えるとする. 位置 $z(x)$ についての情報は, 重みつき平均
+が成り立つ. 各部分を独立に確率 $\rho$ で見せるとき, $U$ のすべての部分が見える確率は $\rho^{|U|}$ なので, 期待値をとると
 \begin{equation}
-\frac{\sum_a g_a^2\,\bigl(z(x)+\varepsilon_a/g_a\bigr)}{\sum_a g_a^2}
+\mathbb{E}\,f(x_S)=\sum_{U}\rho^{|U|}\,h_U(x)
 \end{equation}
-にすべて含まれる. その雑音は正規分布に従い, 分散は $1/\sum_a g_a^2$ である. これは, 視力が $g^2=\sum_a g_a^2$ の観測者に等しい. 劣化によって手がかり $a$ の $g_a^2$ が割合 $w_a$ だけ残るなら, $g^2=\sum_a w_a\,g_a^2$ となる. \hfill$\square$
+となる. 大きさが $n$ の $U$ についての和を $f_n(x)=\sum_{|U|=n}h_U(x)$ とおけば, 式\eqref{eq:tiles}が得られる. $f_0(x)=f(x_\emptyset)$ は, すべてを灰色に塗った画像への応答なので, 画像によらない. したがって, 2つの場所の平均応答の差には現れず, 式\eqref{eq:tilesdiff}が得られる. $f$ には何も仮定していないので, 構造, 学習方法, 層を問わず成り立つ. \hfill$\square$
 
-\subsection{命題\ref{prop:mix}(原因の数と誤差)}
-\label{app:proof_mix}
-違い $j$ の $\delta^2$ のうち, 手がかり $a$ に現れる割合を $p^{(j)}_a$ とする. 劣化の後に残る割合は $\sum_a w_a\,p^{(j)}_a$ である. これがどの劣化 $w$ でも $j$ によらないのは, すべての違いで $p^{(j)}$ が等しいとき, そのときに限る(手がかり $a$ だけを残す劣化を考えれば分かる). これが, 本文で述べた「どの手がかりにも同じ割合で現れる」という条件である.
-
-次に, $i$ 番目の原因が現れる手がかりを $a_i$ とする. $a_i$ は, 互いに独立に, 確率 $\bar p_a$ で手がかり $a$ になる. 残る割合は $\frac{1}{n}\sum_i w_{a_i}$ なので, その平均は $r^2=\sum_a w_a\,\bar p_a$, 分散は
-\begin{equation}
-\frac{1}{n}\Bigl\{\sum_a w_a^2\,\bar p_a-r^4\Bigr\}\le\frac{r^2-r^4}{n}
-\end{equation}
-となる. $0\le w_a\le1$ なので $w_a^2\le w_a$ であり, すべての $w_a$ が0か1のとき等号が成り立つ. したがって, 割合の相対的な標準偏差は $\sqrt{(1/r^2-1)/n}$ 以下である. $d'$ は割合の平方根に比例するので, 1次近似では, 相対的な標準偏差はその半分になる. \hfill$\square$
-
-1つの原因が複数の手がかりにまたがるときは, 分散はさらに小さくなるので, 誤差から求めた $n$ は, 実際の原因の数より大きくなる. 逆に, 原因ごとの寄与 $e_i$ が等しくなければ, $n$ は $(\sum_i e_i)^2/\sum_i e_i^2$ に置き換わり, 小さくなる.
-
-\subsection{命題\ref{prop:best}(手がかりの重み)}
-\label{app:proof_best}
-すべての違いが各手がかりに同じ割合で現れるなら, 重み $w$ による視力は, どの違いについても $g(w)^2=\sum_a w_a\,g_a^2$ である. $d'^2=\Delta^{\!\top}(\mathbf{T}+\Id/g^2)^{-1}\Delta$ は $g$ の増加関数なので, $d'$ を最大にする $w$ は $g(w)$ を最大にする $w$ であり, 違いによらない. \hfill$\square$
-
-割合が違いごとに異なるときは, 同じことは成り立たない. たとえば, 手がかりが2つで $w_1+w_2\le1$ のとき, 手がかり1だけに現れる違いは $w=(1,0)$ を, 手がかり2だけに現れる違いは $w=(0,1)$ を選ぶ.
-
-\subsection{命題\ref{prop:value}(情報量と視力)}
-\label{app:proof_value}
-答えが $y$ の画像が $s=m_y+\varepsilon/g$ として観測されるとする. $I$ は $y$ と $s$ の相互情報量である. $m_y$ の共分散を $\mathbf{B}$ とする. 共分散を固定すると, 正規分布の雑音を通して伝わる情報量は, 入力も正規分布に従うときに最大になるので,
-\begin{align}
-I&\le\frac12\log\det(\Id+g^2\mathbf{B})\\
-&\le\frac{g^2}{2}\operatorname{tr}\mathbf{B}
-\end{align}
-である. 2つ目の不等式では $\log(1+x)\le x$ を使った. $\operatorname{tr}\mathbf{B}=\frac12\sum_{y,y'}\pi_y\pi_{y'}|m_y-m_{y'}|^2$ なので, 式\eqref{eq:value}になる. 情報量を $g^2$ で微分すると, $s$ から $m_y$ を推定したときの平均2乗誤差の半分になる~\cite{guo2005mutual}. $g\to0$ では, この誤差は $\operatorname{tr}\mathbf{B}$ に等しいので, 等号が成り立つ. 画像が $m_y$ のまわりにばらついていても, ばらつき方が答えによらなければ情報量は減るだけなので, 不等式はそのまま成り立つ. \hfill$\square$
-
-$\mathbf{B}$ の固有値を $\lambda_i$ とすると, 1つ目の上限は $\frac12\sum_i\log(1+g^2\lambda_i)$ である. 答えの違いが多くの方向に分かれていて, 個々の $g^2\lambda_i$ が小さければ, 視力が上がっても, 上限は $g^2$ に比例し続ける.
-
-\subsection{価値が最大になる学習課題}
-\label{app:proof_bestq}
-\begin{proposition}
-\label{prop:bestq}
-画像の位置から答えが決まる課題の価値 $v=dI/dg^2$ は, どの $g$ でも, 位置そのものを答える課題の価値を超えない.
-\end{proposition}
-画像の位置を $z$, 観測される値を $s=z+\varepsilon/g$, 答えを $y$ とする. $y$ は $z$ から決まるので, 答えについての情報量は, 位置についての情報量から, 答えを知った後に残る情報量を引いたものである. 両辺を $g^2$ で微分して, 上と同じ関係~\cite{guo2005mutual}を使うと, 課題の価値は
-\begin{align}
-v&=\frac12\Bigl\{\mathbb{E}\bigl|z-\mathbb{E}(z\mid s)\bigr|^2-\mathbb{E}\bigl|z-\mathbb{E}(z\mid s,y)\bigr|^2\Bigr\}\\
-&\le\frac12\,\mathbb{E}\bigl|z-\mathbb{E}(z\mid s)\bigr|^2
-\end{align}
-となる. 右辺は, 位置そのものを答える課題の価値である. 等号は, 観測値と答えから位置が完全に決まるときに成り立つ. 最初の式は, 価値の別の意味を表す. 価値は, 答えを知ることで, 位置の推定誤差がどれだけ減るかに等しい. \hfill$\square$
-
-\subsection{式\eqref{eq:price}(視力が高まる限界)}
-\label{app:proof_price}
-答えを符号化するには, 画像1枚あたり $H-I$ ナットが要る($H$ は答えのエントロピー). ネットワークの視力を $g$ にするための記述長を $K(g^2)$ とし, 全体の長さ
-\begin{equation}
-N\,(H-I)+K(g^2)
-\end{equation}
-が最小になるところまで視力が高まるとする. $g^2$ で微分して0とおくと, $k=dK/dg^2$ として, $N\,v=k(g^2)$ になる. $v=dI/dg^2$ は推定誤差の半分なので, $g^2$ について増加しない. $k$ が増加関数なら, 式を満たす $g^2$ は1つしかなく, そこで長さが最小になる. 価値の大きい課題ほど, この $g^2$ は大きい. 自然な違いに関する課題は, どれも同じ手がかりの重みを最適とするので(命題\ref{prop:best}), $K$ は課題によらないとした.
-
-ショートカットのある課題では, 計算値は上限になる. 答えの一部が, 視力を高めなくても, ある手がかり $c$ から分かるとする. 視力を高めて新たに得られるのは, $c$ を知った後に残る情報量だけである. それを $g^2$ で微分した値は, $g\to0$ で $\frac12\mathbb{E}\operatorname{tr}\operatorname{Cov}(m_y\mid c)$ であり, 全分散の公式から $\frac12\operatorname{tr}\mathbf{B}$ を超えない. 一方, 学習前に測った価値 $I_0/g_0^2$ は, $c$ から分かる分を含むので, $\frac12\operatorname{tr}\mathbf{B}$ 以上である. したがって, 計算に使った価値は実際の価値以上であり, 視力は計算値を超えない. $c$ だけで答えが決まるなら, 実際の価値は0になり, 視力を高める理由がなくなる. \hfill$\square$
-
-\subsection{式\eqref{eq:power}(誤り率の指数)}
-\label{app:proof_power}
-上限 $c$ は無視できるとし, $x=g\,\delta/2$ とおく. 誤り率は $\epsilon=\Phi(-x)$ である. 標準正規分布の密度を $\varphi$ とすると, $\log\epsilon$ の $x$ による微分は $-\varphi(x)/\Phi(-x)$, $g^2=a+b\log N$ から, $x^2$ の $\log N$ による微分は $b\,\delta^2/4$ である. したがって, 指数は
-\begin{equation}
--\frac{d\log\epsilon}{d\log N}=\frac{b\,\delta^2}{8}\cdot\frac{\varphi(x)}{x\,\Phi(-x)}
-\end{equation}
-となる. 右側の分数は1より大きく, $x$ が大きくなると1に近づく. $d'=3$ では\pwMillsA, $d'=5$ では\pwMillsB である. 本文の計算値は, この分数と上限 $c$ を含めて求めた. \hfill$\square$
-
-\subsection{式\eqref{eq:auroc}(分布外検知の AUROC)}
-\label{app:proof_auroc}
-既知の画像集合の平均が0, 共分散が $\Id$ になるように座標をとる. 未知の画像集合は, 平均 $\Delta$, 共分散 $\Id$ をもち, $|\Delta|=d'$ である. $n$ 枚の例の平均は $\hat\Delta=\Delta+\eta$ で, $\eta$ の共分散は $\Id/n$ である. 画像 $x$ のスコアを $\hat\Delta^{\!\top}x$ とすると, 2つの画像集合のスコアの平均の差は $\hat\Delta^{\!\top}\Delta\approx d'^2$, 分散はどちらも $|\hat\Delta|^2\approx d'^2+K/n$ である. AUROC は, 平均の差を, 2つの分散の和の平方根で割った値を $\Phi$ に代入したものなので, 式\eqref{eq:auroc}になる. \hfill$\square$
+$f_1(x)$ は, 1つの部分だけを見せたときの応答 $f(x_{\{p\}})-f(x_\emptyset)$ を, すべての部分 $p$ について足したものである. $\rho$ が小さいとき, 平均応答の差は $\rho\,\Delta_1$ に近づく. つまり, ごく一部しか見えないときに区別できるのは, 1つの部分を単独で見て区別できるものだけである.

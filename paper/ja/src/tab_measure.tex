@@ -1,0 +1,13 @@
+% written by gen/tables.py
+\begin{table}[!htb]
+\caption{\textbf{主成分の数を変えても, 結果は変わらない.} 365種類の場所, 使っていない種類のネットワークでの誤差(\%). 右端は, 層の順に位置が並んだネットワークの数である(0.03以下の逆転は許す). 400成分では, チャネル数が足りない層を除いた.}
+\label{tab:measure}
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}l r r r r r r r r c@{}}\toprule
+ & & \multicolumn{5}{c}{1つの数} & 2つの数 & 3つの数 & \\\cmidrule(lr){3-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
+見分けやすさの測り方 & \two{平均の表}{との違い} & \two{共通の表}{の定数倍} & \two{始まりと}{終わりの直線} & \two{主成分}{1つ} & \two{最も}{近い表} & \two{\textbf{1本の}}{\textbf{道}} & \two{主成分}{2つ} & \two{主成分}{3つ} & 層の順\\\midrule
+$d'$ (150成分, 本文) & 40.7 & 13.2 & 13.1 & 11.4 & 11.0 & \textbf{9.3} & 9.8 & 9.4 & 4/4\\
+$d'$ (50成分) & 37.6 & 14.2 & 14.6 & 12.9 & 11.8 & \textbf{10.3} & 11.0 & 10.6 & 3/4\\
+$d'$ (400成分) & 26.6 & 12.4 & 12.6 & 11.9 & 12.7 & \textbf{10.4} & 11.2 & 9.7 & 4/4\\
+\bottomrule\end{tabular}
+\end{table}
