@@ -170,7 +170,7 @@
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[t]
 \caption{\textbf{原因の数と誤差.} 劣化を加えたときの誤差(\%)の, \caNets と全層にわたる平均. 最後の行は, 誤差から求めた原因の数 $n=1/(4\kappa^2)$.}
 \label{tab:causes}
 \centering\footnotesize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.10}
@@ -238,7 +238,7 @@
 
 画像が小さいと, 学習しても視力は十分に高まらない. 縮小によって細かい手がかりが失われると, 式\eqref{eq:add}の和が小さくなるからである. 表\ref{tab:small}に, 縮小した画像を見せたときの視力を示す. 128画素の画像で学習したネットワークの $g^2$ は, 64画素で\smHalfShare\%, 32画素で\smQuarterShare\%, 16画素で\smEighthShare\%が残る. 最初から32画素の画像だけで学習させても, $g^2$ は128画素の場合の\smLearnShare\%にとどまる. エポック数を3分の1にしても\smShareThousand\%, さらにクラスを10に統合しても\smShareTen\%で, この割合は学習の条件にほとんどよらない.
 
-\begin{table}[H]
+\begin{table}[t]
 \caption{\textbf{画像の大きさと視力.} 縮小した画像を見せたときの視力(3段目の層). どちらも1\,000クラス分類を学習させた.}
 \label{tab:small}
 \centering\footnotesize\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.10}
@@ -252,19 +252,33 @@
 
 \subsection{学習課題の価値と視力}
 \label{app:which}
-表\ref{tab:which}に, \wvAll 種類の課題の計算値と実測値を示す. 計算値は, 学習前のネットワークの情報量 $I_0$ だけから求めた. クラスの数やエントロピー $H$ が同じでも, 学習後の視力は大きく違う. 1\,000種類の無作為なラベルと1\,000種類の色変換は, 1\,000クラス分類と同じ\wvHnames ナットのエントロピーをもつが, 視力を高めない.
+表\ref{tab:which}に, \wvAll 種類の課題の計算値と実測値を示す. 計算値は, 学習前のネットワークの情報量 $I_0$ から求めた. クラスの数やエントロピー $H$ が同じでも, 学習後の視力は大きく違う. 1\,000種類の無作為なラベルと1\,000種類の色変換は, 1\,000クラス分類と同じ\wvHnames ナットのエントロピーをもつが, 視力を高めない.
 
 \begin{table}[t]
-\caption{\textbf{学習課題ごとの視力の計算値と実測値.} $H$ は答えのエントロピー, $I_0$ は学習前のネットワークがもつ情報量(ナット). 学習前の視力は\wvStart, 1\,000クラス分類の学習後は\wvNamesG である. 線の下は, ショートカットのある課題.}
+\caption{\textbf{学習課題ごとの視力の計算値と実測値.} $H$ は答えのエントロピー, $I_0$ は学習前のネットワークがもつ情報量(ナット). ばらつきは, 4つの観測者で測った価値の対数の標準偏差, 基準は, 答えの数が同じ自然な課題の95\%点(付録\ref{app:value}). 学習前の視力は\wvStart, 1\,000クラス分類の学習後は\wvNamesG である. 線の下は, 価値がそろわない課題.}
 \label{tab:which}
-\centering\footnotesize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{@{}lcccccc@{}}\toprule
- & & & & \multicolumn{3}{c@{}}{学習後の視力 $g$}\\\cmidrule(l){5-7}
-学習課題 & $H$ & $I_0$ & $I_0/H$ & 計算値 & 実測値 & 差\\\midrule
+\centering\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+ & & & & \multicolumn{2}{c}{価値} & \multicolumn{3}{c@{}}{学習後の視力 $g$}\\\cmidrule(lr){5-6}\cmidrule(l){7-9}
+学習課題 & $H$ & $I_0$ & $I_0/H$ & ばらつき & 基準 & 計算値 & 実測値 & 差\\\midrule
 \inputrows{tab_which}
 \bottomrule
 \end{tabular}
 \end{table}
+
+\para{価値がそろう課題とそろわない課題.} 図\ref{fig:premise}(a)に, 1種類の手がかりだけを使う4つの観測者がもつ情報量の割合を示す. 価値がそろう課題では, クラス分類でも, 蒸留でも, 動物か否かの2択でも, 割合は画像集合を見分けるときとほぼ同じになる. そろわない課題では, 割合が1つの手がかりに偏る. ぼけの強さではテクスチャが\wvBlurTex\%, 色変換では色が\wvTintColour\%を占める. 意味で統合した100クラスの画像に, クラスごとの縞模様を加えると, テクスチャの割合は\wvTexBefore\%から\wvTexAfter\%に増え, 学習後の視力は\wvSeenR (計算値\wvSeenF)にとどまった. 学習したネットワークは縞模様だけから答えており, 縞模様のない画像では, 正解率は\wvPlainSeen\%だった.
+
+\begin{figure}[t]\centering
+\figinput{fig_premise}
+\caption{\textbf{自然な違いを答える課題では, 手がかりの割合がそろう.} (a) 1種類の手がかりだけを使う, 学習していない4つの観測者が, 答えについてもつ情報量の割合. 赤字は価値がそろわない課題. (b) 価値のばらつき(表\ref{tab:which}の基準を1とする)と, 学習後の視力の実測値の計算値に対する比. 1つの点が1つの課題を表す.}
+\label{fig:premise}
+\end{figure}
+
+価値がそろわなくても, 視力が計算値まで高まることはある. 回転角の予測の計算値は\wvTurnF, 実測値は\wvTurnR である. 色の割合は回転しても変わらないので価値はそろわないが, 向きを答えるには写っているものを見分ける必要があり, ショートカットがないためだと考えられる. 逆に, 価値がそろっていても, ショートカットが隠れていることはある. 縞模様を薄くすると, 学習前のどの観測者にもほとんど見えず, 価値のばらつきは縞模様がないときと変わらない. しかし, 学習の途中から縞模様が手がかりに使われ, 視力は\wvHiddenR にとどまった(計算値\wvHiddenF, 縞模様のない画像での正解率\wvPlainHidden\%).
+
+学習前のネットワークが答えの何割を知っているか($I_0/H$)では, ショートカットは見分けられない. この割合は $v\,g_0^2/H$ であり, 課題だけでなく, ネットワークの視力にもよるからである. 弱いぼけの強さは\wvWeakKnown\%, 弱い雑音の強さは\wvNoiseKnown\%しか分からないが, 視力は計算値に届かない. 一方, 学習前の VGG16 は, 価値のそろう意味クラスタ(2)の答えを\wvVggKnown\%知っている.
+
+\para{対照学習の変換の強さ.} 変換の弱い対照学習では, 学習前のネットワークが答えの\wvNearKnown\%を知っている. 情報量は $H$ を超えないので, 視力が学習前の\wvNearUp 倍になれば答えはすべて分かり, それ以上は高まらない(計算値\wvNearF, 実測値\wvNearR). 変換を強くすると, 知っている割合は\wvSelfKnown\%に下がり, 視力は\wvSelfR まで高まる(計算値\wvSelfF). 対照学習に強い変換が必要なこと~\cite{chen2020simclr}は, 答えのエントロピーと価値の比から説明できる.
 
 \para{情報量と視力の比例.} 図\ref{fig:data}(a)に, 視力の異なるネットワークがもつ情報量を示す. クラス分類では, 情報量は $g^2$ に比例する. ラベルの半分を無作為に置き換えると, クラスの中心の間の距離が半分になるので, 式\eqref{eq:value}から, 価値は4分の1になるはずである. 測った傾きは, 元の\wvNoisyShare 倍だった.
 
@@ -274,7 +288,7 @@
 \label{fig:data}
 \end{figure}
 
-\para{別の方法で測った価値.} 学習前の1点ではなく, 図\ref{fig:data}(a)のように視力の異なる複数のネットワークで測った傾きを価値としても, 結果は大きく変わらない. ショートカットのない\wvClean 種類の課題で, 計算値と実測値の差は, 典型的に\wvSevErr\%, 最大\wvSevWorst\%である. また, 学習前の VGG16 と Inception-v3 の計\wvNets の段で測っても, 1\,000クラス分類の価値は\wvNetLo--\wvNetHi で, 同じ方法で測った ResNet-18 の\wvNetOwn に近く, 課題の順位は変わらない. 1\,000クラス分類の価値を1とすると, 100クラスは\wvNetHundred, 10クラスは\wvNetTen, 意味クラスタ(2)は\wvNetTwo である(ResNet-18 では\wvOwnHundred, \wvOwnTen, \wvOwnTwo). 価値は, ネットワークではなく, 画像と課題で決まる.
+\para{別の方法で測った価値.} 学習前の1点ではなく, 図\ref{fig:data}(a)のように視力の異なる複数のネットワークで測った傾きを価値としても, 結果は大きく変わらない. 価値がそろい, 複数のネットワークで測った\wvOld 種類の課題で, 計算値と実測値の差は, 典型的に\wvSevErr\%, 最大\wvSevWorst\%である. また, 学習前の VGG16 と Inception-v3 の計\wvNets の段で測っても, 1\,000クラス分類の価値は\wvNetLo--\wvNetHi で, 同じ方法で測った ResNet-18 の\wvNetOwn に近く, 課題の順位は変わらない. 1\,000クラス分類の価値を1とすると, 100クラスは\wvNetHundred, 10クラスは\wvNetTen, 意味クラスタ(2)は\wvNetTwo である(ResNet-18 では\wvOwnHundred, \wvOwnTen, \wvOwnTwo). 価値は, ネットワークではなく, 画像と課題で決まる.
 
 \para{データが少ない場合.} \wvFewKinds 種類の課題を, 3万枚と1万枚でも学習させた(表\ref{tab:few}). 実測値は計算値を\wvFewLo--\wvFewHi\%上回る. $k(g^2)$ は1\,000クラス分類で求めたが, 1万枚では1クラスあたり10枚しかなく, クラスそのものを覚えるための記述長が加わるので, $k$ を大きく見積もったと考えられる. データが少ないときは, 粗いクラスのほうが有利になる.
 

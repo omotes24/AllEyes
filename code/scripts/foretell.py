@@ -2,7 +2,8 @@
 
     python scripts/foretell.py
 
-Reads results/value.npz (what frozen eyes know about the answers, scripts/value.py), results/learning.npz (names taught from 3,000 to 100,000 pictures) and results/taught.npz (the other questions after 20 rounds)."""
+Reads results/value.npz (what frozen eyes know about the answers, scripts/value.py), results/learning.npz (names taught from 3,000 to 100,000 pictures), results/taught.npz (the other questions after 20 rounds)
+and results/hand.npz (the four eyes made by hand).  They show, before learning, whether the answer is about natural differences: only then is the acuity the computed one, otherwise it is an upper bound (fog/agree.py)."""
 
 import os
 import sys
@@ -11,12 +12,12 @@ import numpy as np
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, HERE)
+from fog.agree import Agreement  # noqa: E402
 from fog.analysis import FAMILIES, Results, road, typical  # noqa: E402
 from fog.law import acuity, fit  # noqa: E402
 from fog.price import neutral, reached, slope  # noqa: E402
 
 PICTURES = (3000, 10000, 30000, 100000)
-SHORTCUT = 0.2  # share of the answer that the untrained network knows: at most 0.14 for the questions without a shortcut, at least 0.30 for the others
 
 
 def acuities(R):
@@ -35,7 +36,7 @@ def after(R, see, question, n=100000):
 
 
 def table(R, n=100000):
-    """{question: (H, I_0, acuity computed from the untrained network alone, with the slope over several eyes, acuity reached or None)}"""
+    """{question: (H, I_0, acuity computed from the untrained network alone, with the slope over several eyes or None, acuity reached or None)}"""
     see, known, whole, eyes = acuities(R), {}, {}, {}
     for k, v in R.value.items():
         run, pictures, epoch, question = k.split("|")
@@ -57,15 +58,20 @@ def table(R, n=100000):
     for pictures, question in known:
         if pictures == n and question != "names":
             a = reached(lambda t: n * max(first(question), 0) / start, alone, start)  # noqa: B023
-            s = reached(lambda t: n * value(question, n, t), several, start)  # noqa: B023
-            out[question] = (whole[question], first(question), a**0.5, s**0.5, after(R, see, question, n))
+            if first(question) > 1e-3:
+                a = min(a, start * whole[question] / first(question))  # nobody can know more than the answer:  v g^2 <= H
+            s = reached(lambda t: n * value(question, n, t), several, start) ** 0.5 if len(known[pictures, question]) > 2 else None  # noqa: B023
+            out[question] = (whole[question], first(question), a**0.5, s, after(R, see, question, n))
     return out
 
 
 if __name__ == "__main__":
     R = Results(os.path.join(HERE, "results"))
+    A = Agreement(R.hand, acuities(R))
+    print("natural differences, share of every cue:", dict(zip(("colour", "layout", "texture", "outline"), (A.g2 / A.g2.sum()).round(2).tolist())))
     for n in (100000, 30000, 10000):
-        print(f"{n} pictures\n   question          H     I_0   I_0/H   computed   reached    difference   (several eyes)")
-        for q, (h, i, a, s, r) in sorted(table(R, n).items(), key=lambda t: (t[1][1] / t[1][0] > SHORTCUT, -(t[1][4] or 0))):
+        print(f"{n} pictures\n   question             H     I_0   I_0/H   value: spread  limit         computed   reached   difference   (several eyes)")
+        for q, (h, i, a, s, r) in sorted(table(R, n).items(), key=lambda t: (not A.same(t[0]), -(t[1][4] or 0))):
             if r:
-                print(f"   {q:14s} {h:5.2f}   {i:5.2f}   {i / h:5.0%}   {a:8.2f}   {r:7.2f}    {r / a - 1:+10.0%}   ({s:.2f}, {r / s - 1:+.0%})")
+                w = A.spread(q)
+                print(f"   {q:18s} {h:5.2f}   {i:5.2f}   {max(i, 0) / h:5.0%}   {'  none' if w is None else f'{w:6.2f}'}         {A.limit(q):.2f}  {'same     ' if A.same(q) else 'different'}  {a:8.2f}   {r:7.2f}   {r / a - 1:+10.0%}   {f'({s:.2f}, {r / s - 1:+.0%})' if s else ''}")

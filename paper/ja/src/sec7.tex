@@ -5,13 +5,13 @@
 
 \begin{figure}[t]\centering
 \figinput{fig_use}
-\caption{\textbf{1つの数から, 別の課題の性能を予測できる.} (a) 線形分類の正解率. 点は観測者を表す. 横軸は視力だけで決まり, 分類課題のラベルを使わない. (b) 未知の画像集合を1枚の例から検出するときの AUROC. 点は, 観測者と未知の画像集合の組を表す. 無関係な1組の測定から予測し, 当てはめる係数はない.}
+\caption{\textbf{1つの数から, 別の課題の性能を予測できる.} (a) 線形分類の正解率. 点は観測者を表す. 横軸は視力だけで決まる. (b) 未知の画像集合を1枚の例から検出するときの AUROC. 点は, 観測者と未知の画像集合の組を表す. 無関係な1組の測定から予測し, 当てはめる係数はない.}
 \label{fig:use}
 \end{figure}
 
 \subsection{画像分類}
 \label{sec:named}
-分類の正解率は, 視力からほぼ決まる. 図\ref{fig:use}(a)に, 料理\foodN クラス, 品種\petsN クラス, テクスチャ\texN クラスの線形分類の正解率を, 視力から求めた $d'$ に対して示す. ネットワークや層が違っても, 点は課題ごとに1本の曲線に沿って並ぶ. 順位相関は, 料理で\naFoodRank, 品種で\naPetsRank, テクスチャで\naTexRank である. ほかのネットワークで求めた曲線から正解率を予測すると, 平均誤差は, 順に\naFoodErr, \naPetsErr, \naTexErr ポイントだった.
+分類の正解率は, 視力からほぼ決まる. 図\ref{fig:use}(a)に, 料理\foodN クラス, 品種\petsN クラス, テクスチャ\texN クラスの線形分類の正解率を, 視力から求めた $d'$ に対して示す. ネットワークや層が違っても, 点は課題ごとに1本の曲線に沿って並ぶ. 順位相関は, 料理で\naFoodRank, 品種で\naPetsRank, テクスチャで\naTexRank である. ほかのネットワークの曲線から予測すると, 平均誤差は順に\naFoodErr, \naPetsErr, \naTexErr ポイントだった.
 
 \subsection{分布外検知}
 \label{sec:ood}

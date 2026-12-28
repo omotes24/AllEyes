@@ -6,7 +6,7 @@ $LEARN/pictures.npy      uint8 [N, 128, 128, 3]
 $LEARN/names.npy         1,000 names: the classes
 $LEARN/looks.npy         1,000 groups that look alike: k-means of the pictures at 16 x 16 pixels;  looks_10.npy: 10 groups
 $LEARN/names_<n>.npy     names of similar meaning joined into n = 100 and 10: k-means of the mean features of the names (DINOv2, last block)
-$LEARN/meaning_<n>.npy   n = 2, 10, 1,000 and 10,000 groups of similar meaning: k-means of the features of the pictures (DINOv2, last block)
+$LEARN/meaning_<n>.npy   n = 2, 10, 100, 1,000 and 10,000 groups of similar meaning: k-means of the features of the pictures (DINOv2, last block)
 $LEARN/dino.npy          these features
 $LEARN/pictures_256.npy  with --large: the same pictures at 256 pixels (20 GB), for scripts/value_public.py"""
 
@@ -60,7 +60,7 @@ small, features = torch.cat(small), torch.cat(features)
 np.save(f"{out}/dino.npy", features.half().cpu().numpy())
 for n in (1000, 10):
     np.save(f"{out}/looks{'' if n == 1000 else f'_{n}'}.npy", kmeans(small - small.mean(0), min(n, len(small))))
-for n in (2, 10, 1000, 10000):
+for n in (2, 10, 100, 1000, 10000):
     np.save(f"{out}/meaning_{n}.npy", kmeans(features, min(n, len(features))))
 own = torch.from_numpy(names).to(device)
 means = torch.zeros(int(own.max()) + 1, features.shape[1], device=device).index_add_(0, own, features) / torch.bincount(own)[:, None]

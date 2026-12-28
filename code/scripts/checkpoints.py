@@ -2,8 +2,9 @@
 
     python scripts/checkpoints.py names                  ->  results/learning/names.npz
     python scripts/checkpoints.py names --see 32         the pictures reduced to 32 x 32 are shown (Appendix C.11)   ->  results/learning/names_see32.npz
+    python scripts/checkpoints.py hand                   the four eyes made by hand (fog/eyes.py), each alone (Appendix B.7)   ->  results/learning/hand.npz
 
-Keys: "<epoch>|<stage>|<family>".  The dishes: the first 60 kinds."""
+Keys: "<epoch>|<stage>|<family>" (or "<eye>|<family>").  The dishes: the first 60 kinds."""
 
 import argparse
 import glob
@@ -16,6 +17,7 @@ import torch.nn.functional as F
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from fog.dprime import components, separations, tied  # noqa: E402
+from fog.eyes import EYES  # noqa: E402
 from fog.groups import family, to_tensor  # noqa: E402
 from fog.resnet import ResNet, reduced  # noqa: E402
 
@@ -30,6 +32,11 @@ for name in ("worlds", "kinds", "patterns", "breeds", "dishes"):
     groups = groups[:60]
     x = [F.interpolate(to_tensor(b, device), size=128, mode="bicubic", antialias=True).half().cpu() for b in np.array_split(x[: groups[-1].stop], groups[-1].stop // 200)]
     families[name] = (torch.cat(x), groups, one)
+if run == "hand":
+    for name, (x, groups, one) in families.items():
+        x = [F.interpolate(b.to(device).float(), size=112, mode="bilinear", antialias=True, align_corners=False) for b in x.split(200)]
+        for eye, f in EYES.items():
+            out[f"{eye}|{name}"] = (tied if one else separations)(components(torch.cat([f(b) for b in x]).double()), groups).cpu().numpy()
 for file in sorted(glob.glob(f"nets/{run}/*.pt"), key=lambda f: float(os.path.basename(f)[:-3])):
     epoch, state = os.path.basename(file)[:-3], torch.load(file, map_location="cpu")
     net = ResNet().to(device)

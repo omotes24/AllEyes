@@ -138,18 +138,23 @@ for run in runs:
 
 # 6.2  which question clears the fog best?  computed from the untrained network alone
 sys.path.insert(0, os.path.join(HERE, "scripts"))
-from foretell import SHORTCUT, table  # noqa: E402
+from foretell import acuities, table  # noqa: E402
+from fog.agree import Agreement  # noqa: E402
 from scaling import exponents  # noqa: E402
 
+HIDDEN = "names_100_faint"  # stripes so faint that no eye sees them before learning
+test = Agreement(R.hand, acuities(R))
 for n in (100000, 30000, 10000):
     F_ = {q: v for q, v in table(R, n).items() if v[4]}
-    A = np.array([v for v in F_.values() if v[1] / v[0] <= SHORTCUT])
+    A = np.array([(v[2], v[4]) for q, v in F_.items() if test.same(q) and q != HIDDEN])
     if len(A):
-        off = A[:, 4] / A[:, 2] - 1
-        say("6.2", f"{n} pictures, {len(A)} questions without a shortcut: reached / computed - 1 typically {np.median(np.abs(off)):.0%}, from {off.min():+.0%} to {off.max():+.0%}" + (f", correlation {r(A[:, 2], A[:, 4]):.2f}" if len(A) > 4 else ""))
-    B = {q: v for q, v in F_.items() if v[1] / v[0] > SHORTCUT}
+        off = A[:, 1] / A[:, 0] - 1
+        say("6.2", f"{n} pictures, {len(A)} questions with the same value for all four eyes: reached / computed - 1 typically {np.median(np.abs(off)):.0%}, from {off.min():+.0%} to {off.max():+.0%}" + (f", correlation {r(A[:, 0], A[:, 1]):.2f}" if len(A) > 4 else ""))
+    B = {q: v for q, v in F_.items() if not test.same(q)}
     if B:
-        say("6.2", f"{n} pictures, with a shortcut (computed -> reached): " + ", ".join(f"{q} {v[2]:.2f} -> {v[4]:.2f}" for q, v in B.items()))
+        say("6.2", f"{n} pictures, {len(B)} questions with different values (upper bound -> reached): " + ", ".join(f"{q} {v[2]:.2f} -> {v[4]:.2f}" for q, v in B.items()))
+    if HIDDEN in F_:
+        say("6.2", f"a shortcut that no eye sees before learning ({HIDDEN}): {F_[HIDDEN][2]:.2f} -> {F_[HIDDEN][4]:.2f}")
 
 # 6.3  why errors fall as a power of the number of pictures
 for question in ("names", "names_10"):

@@ -1,10 +1,10 @@
 """Eyes made by hand that see one aspect of a photograph only; nothing in them was learned (Section 5.2, Appendix B.9).
 
-    EYES[name](x)      x: images [n, 3, 256, 256] in [-1, 1]  ->  [n, D]
+    EYES[name](x)      x: images [n, 3, H, W] in [-1, 1]  ->  [n, D]
 
     colour    which colours, not where:                     shares of 5 x 5 x 5 colours
     layout    where it is light and dark, no colour:        12 x 12 grey tiles
-    texture   strength of the edges by size and direction, neither place nor colour
+    texture   strength of the edges by size and direction, neither place nor colour;  halved while 7 pixels are left: 6 sizes for 256 pixels, 5 for 112
     outline   directions of the edges at 4 x 4 places, neither colour nor contrast"""
 
 import math
@@ -39,7 +39,7 @@ def layout(x):
 
 def texture(x):
     g, out = grey(x), []
-    for _ in range(6):
+    while g.shape[-1] >= 7:
         s, d = edges(g)
         out += [d.square().mean((2, 3)), s.mean((2, 3)), s.square().square().mean((2, 3))]
         g = F.avg_pool2d(g, 2)
